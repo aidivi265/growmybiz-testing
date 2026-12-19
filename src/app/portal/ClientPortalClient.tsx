@@ -1,25 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Search,
   CheckCircle2,
   Lock,
-  Unlock,
   CreditCard,
   FileText,
-  Printer,
-  Sparkles,
   ExternalLink,
-  ShieldCheck,
   Clock,
-  ChevronRight,
   Eye,
   Star,
   Layers,
-  ArrowRight,
   MessageSquare,
   AlertCircle,
   AlertTriangle,
@@ -78,22 +71,13 @@ export default function ClientPortalClient() {
     return '₹' + Math.round(amt).toLocaleString('en-IN');
   };
 
-  // Retrieve token from localStorage if present
-  useEffect(() => {
-    if (!token && initialReceipt) {
-      try {
-        const stored = localStorage.getItem(`gmb_token_${initialReceipt.trim().toUpperCase()}`);
-        if (stored) setToken(stored);
-      } catch {}
-    }
-  }, [token, initialReceipt]);
-
-  const fetchProject = async (receiptId: string, customToken?: string) => {
+  const fetchProject = useCallback(async (receiptId: string, customToken?: string) => {
     if (!receiptId.trim()) return;
+    await Promise.resolve();
     setLoading(true);
     setError(null);
     try {
-      const activeToken = customToken !== undefined ? customToken : token;
+      const activeToken = customToken ?? '';
       const url = `/api/projects/${encodeURIComponent(receiptId.trim())}`;
 
       const res = await fetch(url, {
@@ -117,13 +101,39 @@ export default function ClientPortalClient() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
+  // Load initial project (and retrieve token from localStorage if present)
   useEffect(() => {
-    if (initialReceipt) {
-      fetchProject(initialReceipt);
-    }
-  }, [initialReceipt]);
+    if (!initialReceipt) return;
+    let active = true;
+
+    const loadInitialProject = async () => {
+      await Promise.resolve();
+      if (!active) return;
+
+      let activeToken = initialToken;
+      if (!activeToken) {
+        try {
+          const stored = localStorage.getItem(`gmb_token_${initialReceipt.trim().toUpperCase()}`);
+          if (stored) {
+            activeToken = stored;
+            setToken(stored);
+          }
+        } catch {}
+      } else {
+        setToken(activeToken);
+      }
+
+      await fetchProject(initialReceipt, activeToken);
+    };
+
+    void loadInitialProject();
+
+    return () => {
+      active = false;
+    };
+  }, [initialReceipt, initialToken, fetchProject]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

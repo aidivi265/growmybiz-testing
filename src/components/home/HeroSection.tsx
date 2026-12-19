@@ -22,7 +22,7 @@ export default function HeroSection({
   orbitConfig,
   servicesCount = 6,
   offeringsCount = 30,
-  portfolioCount,
+  portfolioCount: _portfolioCount,
 }: HeroSectionProps) {
   const slides = (initialSlides && initialSlides.length > 0) ? initialSlides : heroSlides;
   const [slide, setSlide] = useState(0);

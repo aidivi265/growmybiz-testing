@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { sanitizeSafeHref, sanitizeSafeImageSrc } from '@/lib/sanitizer';
-import { Info, Lightbulb, AlertTriangle, CheckCircle2, Square, CheckSquare } from 'lucide-react';
+import { Info, Lightbulb, AlertTriangle, Square, CheckSquare } from 'lucide-react';
 import { SYNE_FONT } from '@/lib/fonts';
 import CodeBlock from './CodeBlock';
 
@@ -45,6 +45,7 @@ export function renderInline(text: string): React.ReactNode {
       const safeImgSrc = sanitizeSafeImageSrc(imgSrc);
       if (safeImgSrc) {
         tokens.push(
+          // eslint-disable-next-line @next/next/no-img-element -- dynamic Markdown inline image URL
           <img
             key={tokenKey++}
             src={safeImgSrc}
@@ -458,6 +459,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
                 className="my-8 rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC] shadow-2xs"
               >
                 <div className="relative w-full overflow-hidden flex items-center justify-center bg-slate-50">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- dynamic Markdown figure image URL */}
                   <img
                     src={safeFigureSrc}
                     alt={block.imgAlt || 'Blog illustration'}

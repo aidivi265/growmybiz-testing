@@ -24,10 +24,11 @@ import { navItems } from '@/data/navigation';
 import BrandLogo from '@/components/BrandLogo';
 import QuickInquiryModal from '@/components/QuickInquiryModal';
 import type { NavItem } from '@/types';
+import type { PageVisibility } from '@/lib/pageVisibility';
 import { getClientSettings } from '@/lib/settingsClient';
 
 interface NavbarProps {
-  initialVisibility?: any;
+  initialVisibility?: PageVisibility | Record<string, boolean>;
 }
 
 export default function Navbar({ initialVisibility }: NavbarProps = {}) {
@@ -39,7 +40,9 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
   const pathname = usePathname();
 
   const [pageVisibility, setPageVisibility] = useState<Record<string, boolean>>(
-    initialVisibility || {
+    initialVisibility
+      ? ({ ...initialVisibility } as Record<string, boolean>)
+      : {
       about: true,
       services: true,
       portfolio: true,

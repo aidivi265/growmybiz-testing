@@ -21,7 +21,7 @@ export async function GET() {
   try {
     const projects = (await getAllProjects()).map((project) => sanitizeProjectResponse(project));
     return NextResponse.json({ success: true, projects });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching admin projects:', error);
     return NextResponse.json({ error: 'Failed to retrieve projects.' }, { status: 500 });
   }

@@ -87,7 +87,7 @@ export async function POST(
       project: sanitizeProjectResponse(updated),
       slipId: milestonePaid?.receiptSlipId,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error processing milestone payment:', error);
     return NextResponse.json({ error: 'Server error processing payment.' }, { status: 500 });
   }

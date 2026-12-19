@@ -3,22 +3,15 @@
 import { useState, useEffect } from 'react';
 import {
   Sparkles,
-  Search,
   ExternalLink,
-  Eye,
-  CheckCircle2,
-  Clock,
   Layers,
-  FileText,
-  CreditCard,
   Send,
   RefreshCw,
   Plus,
   X,
   Bot,
-  Shield,
 } from 'lucide-react';
-import type { ProjectRecord, MilestoneItem, QuotationDetails } from '@/types/project';
+import type { ProjectRecord } from '@/types/project';
 
 export default function ProjectsPanel() {
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
@@ -36,7 +29,6 @@ export default function ProjectsPanel() {
   const [submittingMockup, setSubmittingMockup] = useState(false);
 
   const fetchProjects = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/projects');
       const data = await res.json();
@@ -51,7 +43,9 @@ export default function ProjectsPanel() {
   };
 
   useEffect(() => {
-    fetchProjects();
+    queueMicrotask(() => {
+      void fetchProjects();
+    });
   }, []);
 
   const handleSelectProject = (p: ProjectRecord) => {

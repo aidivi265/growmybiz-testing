@@ -65,7 +65,7 @@ export async function GET(
       },
       { headers: secureHeaders }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error fetching project:', error);
     return NextResponse.json({ error: 'Server error retrieving project.' }, { status: 500 });
   }

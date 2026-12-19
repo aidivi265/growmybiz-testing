@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { generateReceiptId, generateClientAccessToken, saveProject, generateDefaultQuotation } from '@/lib/projectStore';
 import type { ProjectRecord } from '@/types/project';
-import { sanitizeString, escapeHtml, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
+import { sanitizeString, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { sendLeadNotificationEmail } from '@/lib/email';
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
       token: clientAccessToken,
       message: 'Project requirement successfully submitted. Review in progress.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error submitting project:', error);
     return NextResponse.json(
       { error: 'Failed to record project requirement. Please try again.' },

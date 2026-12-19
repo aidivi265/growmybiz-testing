@@ -64,7 +64,7 @@ export async function POST(
       message: body.publishLive ? 'Quotation is now live on client portal!' : 'Quotation draft saved.',
       project: sanitizeProjectResponse(project),
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating quotation:', error);
     return NextResponse.json({ error: 'Failed to update quotation.' }, { status: 500 });
   }

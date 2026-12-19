@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Calendar,
   MessageSquare,
@@ -10,8 +9,6 @@ import {
   CheckCircle,
   ExternalLink,
   Loader2,
-  Sparkles,
-  RefreshCw,
 } from 'lucide-react';
 import { siteConfig } from '@/data/siteConfig';
 import { getClientSettings } from '@/lib/settingsClient';
@@ -154,7 +151,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
     }
   };
 
-  const modalContent = (
+  return (
     <div
       className="fixed inset-0 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
       style={{ zIndex: 999999 }}

@@ -54,13 +54,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     visibility.services === false
       ? []
       : services
-          .filter((s) => (s as any).published !== false && (s as any).is_published !== false)
-          .map((s) => ({
-            url: `${baseUrl}/services/${s.slug}`,
-            lastModified: (s as any).updatedAt ? new Date((s as any).updatedAt).toISOString() : currentDate,
-            changeFrequency: 'weekly',
-            priority: 0.85,
-          }));
+          .filter((s) => {
+            const meta = s as unknown as { published?: boolean; is_published?: boolean };
+            return meta.published !== false && meta.is_published !== false;
+          })
+          .map((s) => {
+            const meta = s as unknown as { updatedAt?: string };
+            return {
+              url: `${baseUrl}/services/${s.slug}`,
+              lastModified: meta.updatedAt ? new Date(meta.updatedAt).toISOString() : currentDate,
+              changeFrequency: 'weekly' as const,
+              priority: 0.85,
+            };
+          });
 
   // Dynamic portfolio project routes
   const portfolioRoutes: MetadataRoute.Sitemap =
@@ -68,12 +74,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? []
       : portfolioItems
           .filter((p) => p.published)
-          .map((p) => ({
-            url: `${baseUrl}/portfolio/${p.slug}`,
-            lastModified: (p as any).updatedAt ? new Date((p as any).updatedAt).toISOString() : currentDate,
-            changeFrequency: 'monthly',
-            priority: 0.8,
-          }));
+          .map((p) => {
+            const meta = p as unknown as { updatedAt?: string };
+            return {
+              url: `${baseUrl}/portfolio/${p.slug}`,
+              lastModified: meta.updatedAt ? new Date(meta.updatedAt).toISOString() : currentDate,
+              changeFrequency: 'monthly' as const,
+              priority: 0.8,
+            };
+          });
 
   // Dynamic insight article routes
   const insightRoutes: MetadataRoute.Sitemap =
@@ -81,16 +90,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? []
       : blogPosts
           .filter((p) => p.published)
-          .map((p) => ({
-            url: `${baseUrl}/insights/${p.slug}`,
-            lastModified: (p as any).updatedAt
-              ? new Date((p as any).updatedAt).toISOString()
-              : p.publishedAt
-              ? new Date(p.publishedAt).toISOString()
-              : currentDate,
-            changeFrequency: 'monthly',
-            priority: 0.75,
-          }));
+          .map((p) => {
+            const meta = p as unknown as { updatedAt?: string };
+            return {
+              url: `${baseUrl}/insights/${p.slug}`,
+              lastModified: meta.updatedAt
+                ? new Date(meta.updatedAt).toISOString()
+                : p.publishedAt
+                ? new Date(p.publishedAt).toISOString()
+                : currentDate,
+              changeFrequency: 'monthly' as const,
+              priority: 0.75,
+            };
+          });
 
   // Legal documentation routes filtered by visibility
   const legalEntries: Array<{ slug: string; key: keyof typeof visibility }> = [

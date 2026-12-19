@@ -302,7 +302,7 @@ export default async function ServicePage({ params }: Props) {
           />
           <div className="max-w-2xl">
             <ol className="space-y-3">
-              {service.process.map((step, i) => (
+              {service.process.map((step: string | { title?: string; description?: string }, i) => (
                 <li key={i} className="flex items-start gap-4">
                   <div
                     className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
@@ -324,14 +324,14 @@ export default async function ServicePage({ params }: Props) {
                       <p className="text-[#3D4F63]">{step}</p>
                     ) : typeof step === 'object' && step !== null ? (
                       <div>
-                        {(step as any).title && (
+                        {step.title && (
                           <span className="font-semibold text-[#0F1C31] block">
-                            {(step as any).title}
+                            {step.title}
                           </span>
                         )}
-                        {(step as any).description && (
+                        {step.description && (
                           <span className="text-[#475467] text-sm block mt-0.5">
-                            {(step as any).description}
+                            {step.description}
                           </span>
                         )}
                       </div>

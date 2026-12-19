@@ -25,7 +25,11 @@ export default function HeroPanel() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleSlideChange = (index: number, field: keyof HeroSlide, value: any) => {
+  const handleSlideChange = <K extends keyof HeroSlide>(
+    index: number,
+    field: K,
+    value: HeroSlide[K]
+  ) => {
     const updated = [...slides];
     updated[index] = { ...updated[index], [field]: value };
     setSlides(updated);

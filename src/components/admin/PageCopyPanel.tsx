@@ -31,30 +31,31 @@ export default function PageCopyPanel() {
     nodes: [],
   });
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/copy');
-      if (res.ok) {
-        const json = await res.json();
-        setValueProps(json.value_props || []);
-        setStats(json.stats || []);
-        setAboutContent(json.about_content || {});
-        setCtaContent(json.cta_content || {});
-        if (json.orbit_config) {
-          setOrbitConfig(json.orbit_config);
-        }
-        setSource(json.source || 'supabase');
-      }
-    } catch (e) {
-      console.error('Failed to load page copy:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let ignore = false;
+    fetch('/api/admin/copy')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!ignore && json) {
+          setValueProps(json.value_props || []);
+          setStats(json.stats || []);
+          setAboutContent(json.about_content || {});
+          setCtaContent(json.cta_content || {});
+          if (json.orbit_config) {
+            setOrbitConfig(json.orbit_config);
+          }
+          setSource(json.source || 'supabase');
+        }
+      })
+      .catch((e) => {
+        console.error('Failed to load page copy:', e);
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleSaveActive = async () => {
@@ -129,18 +130,18 @@ export default function PageCopyPanel() {
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-white/5 pb-3">
-        {[
+        {([
           { id: 'value_props', label: 'Why Growmybiz24 (Pillars)', icon: Zap },
           { id: 'stats', label: 'Impact Counters (Stats)', icon: Award },
           { id: 'about', label: 'About Story & Mission', icon: FileText },
           { id: 'cta', label: 'Global CTA Banner', icon: Sparkles },
           { id: 'orbit', label: 'Interactive 3D Orbit (Home)', icon: Orbit },
-        ].map((t) => {
+        ] as const).map((t) => {
           const Icon = t.icon;
           return (
             <button
               key={t.id}
-              onClick={() => setActiveTab(t.id as any)}
+              onClick={() => setActiveTab(t.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                 activeTab === t.id
                   ? 'bg-[#477BDB] text-white'
@@ -532,7 +533,7 @@ export default function PageCopyPanel() {
                         value={node.size || 'md'}
                         onChange={(e) => {
                           const updated = [...(orbitConfig.nodes || [])];
-                          updated[idx] = { ...updated[idx], size: e.target.value as any };
+                          updated[idx] = { ...updated[idx], size: e.target.value as OrbitNodeConfig['size'] };
                           setOrbitConfig({ ...orbitConfig, nodes: updated });
                         }}
                         className="w-full px-2 py-1.5 rounded bg-black/40 border border-white/10 text-white text-xs outline-none"

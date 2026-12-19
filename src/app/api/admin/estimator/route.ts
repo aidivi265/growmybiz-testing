@@ -24,10 +24,11 @@ export async function GET() {
       .eq('id', 'estimator_config')
       .maybeSingle();
 
-    if (!error && data?.data && Array.isArray((data.data as any)?.categories)) {
+    const storedConfig = data?.data as Partial<EstimatorConfig> | null | undefined;
+    if (!error && storedConfig && Array.isArray(storedConfig.categories)) {
       return NextResponse.json({
         success: true,
-        config: data.data,
+        config: storedConfig,
         source: 'supabase',
       });
     }
@@ -88,10 +89,10 @@ export async function POST(request: Request) {
       message: 'Estimator pricing and scope rules updated successfully in Supabase.',
       config: data.data,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[Admin Estimator Error]:', err);
     return NextResponse.json(
-      { error: err?.message || 'Failed to update estimator configuration.' },
+      { error: err instanceof Error ? err.message : 'Failed to update estimator configuration.' },
       { status: 500 }
     );
   }

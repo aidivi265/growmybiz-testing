@@ -68,7 +68,7 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
   const [hoveredNode, setHoveredNode] = useState<OrbitalNode | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [scrollScale, setScrollScale] = useState(1);
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+  const [, setCursorPos] = useState({ x: 0, y: 0 });
 
   const mouseRafRef = useRef<number | null>(null);
   const scrollRafRef = useRef<number | null>(null);

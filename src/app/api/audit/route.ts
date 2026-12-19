@@ -426,11 +426,14 @@ export async function POST(request: Request) {
         });
       }
       securityScore = Math.max(25, Math.min(100, secPoints));
-    } catch (scanErr: any) {
+    } catch (scanErr: unknown) {
       if (scanErr instanceof InvalidTargetUrlError) {
         return NextResponse.json({ error: scanErr.message }, { status: 400 });
       }
-      console.warn('[Audit Scanner Notice] Direct fetch fallback due to:', scanErr.message);
+      console.warn(
+        '[Audit Scanner Notice] Direct fetch fallback due to:',
+        scanErr instanceof Error ? scanErr.message : String(scanErr)
+      );
       // Resilient fallback values
       ttfbMs = 1200;
       htmlSizeKb = 85;
@@ -464,7 +467,7 @@ export async function POST(request: Request) {
           speedScore = Math.round((speedScore + googlePerf) / 2);
           seoScore = Math.round((seoScore + googleSeo) / 2);
         }
-      } catch (e) {
+      } catch {
         // Silent pass to diagnostic scores
       }
     }
@@ -600,10 +603,10 @@ export async function POST(request: Request) {
       report: auditReport,
       whatsappUrl,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Website audit error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to complete website audit. Please check the domain.' },
+      { error: error instanceof Error ? error.message : 'Failed to complete website audit. Please check the domain.' },
       { status: 500 }
     );
   }

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Layers,
   Save,
   Check,
   Loader2,
@@ -11,10 +10,8 @@ import {
   Eye,
   RefreshCw,
   Sparkles,
-  ArrowRight,
   SplitSquareVertical,
   HelpCircle,
-  ExternalLink,
 } from 'lucide-react';
 import MediaUploadInput from './MediaUploadInput';
 import type { BeforeAfterShowcase, BeforeAfterMetric } from '@/data/beforeAfterShowcase';
@@ -39,29 +36,29 @@ export default function BeforeAfterPanel() {
   const [previewSliderPos, setPreviewSliderPos] = useState<number>(50);
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/before-after');
-      if (res.ok) {
-        const data = await res.json();
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/before-after')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
         if (Array.isArray(data.items) && data.items.length > 0) {
           setItems(data.items);
           setSource(data.source || 'supabase');
-          if (!data.items.find((i: BeforeAfterShowcase) => i.id === selectedId)) {
-            setSelectedId(data.items[0].id);
-          }
+          setSelectedId((prev) =>
+            data.items.some((i: BeforeAfterShowcase) => i.id === prev) ? prev : data.items[0].id
+          );
         }
-      }
-    } catch (err) {
-      console.error('Failed to load showcases:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
+      })
+      .catch((err) => {
+        console.error('Failed to load showcases:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const selectedItem = items.find((i) => i.id === selectedId) || items[0];
@@ -171,8 +168,8 @@ export default function BeforeAfterPanel() {
       setSaved(true);
       setSource('supabase');
       setTimeout(() => setSaved(false), 3000);
-    } catch (err: any) {
-      alert(err.message || 'Error saving showcases');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Error saving showcases');
     } finally {
       setSaving(false);
     }
@@ -326,7 +323,7 @@ export default function BeforeAfterPanel() {
                   onChange={(e) => {
                     const found = SERVICE_OPTIONS.find((s) => s.slug === e.target.value);
                     updateSelectedItem({
-                      serviceSlug: e.target.value as any,
+                      serviceSlug: e.target.value as BeforeAfterShowcase['serviceSlug'],
                       serviceName: found?.name || selectedItem.serviceName,
                     });
                   }}

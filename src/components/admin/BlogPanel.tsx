@@ -40,7 +40,6 @@ export default function BlogPanel() {
   });
 
   const loadArticles = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/insights');
       if (res.ok) {
@@ -56,7 +55,9 @@ export default function BlogPanel() {
   };
 
   useEffect(() => {
-    loadArticles();
+    queueMicrotask(() => {
+      void loadArticles();
+    });
   }, []);
 
   useEffect(() => {

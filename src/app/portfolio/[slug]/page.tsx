@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, ArrowLeft, ExternalLink, Globe, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ExternalLink, Globe, CheckCircle2 } from 'lucide-react';
 import { portfolioItems as defaultPortfolioItems } from '@/data';
 import { fetchPortfolio, fetchPortfolioBySlug, fetchPageVisibility } from '@/lib/dal';
 import { Breadcrumb } from '@/components/ui';
-import { SYNE_FONT, INTER_FONT } from '@/lib/fonts';
+import { SYNE_FONT } from '@/lib/fonts';
 
 interface Props {
   params: Promise<{ slug: string }>;

@@ -90,7 +90,7 @@ export async function POST(
       message: 'Thank you for your valuable feedback! Growmybiz24 appreciates your partnership.',
       project: sanitizeProjectResponse(updated),
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error recording feedback:', error);
     return NextResponse.json({ error: 'Server error saving feedback.' }, { status: 500 });
   }

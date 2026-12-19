@@ -25,7 +25,7 @@ export async function GET() {
       .select('*')
       .in('id', ['value_props', 'stats', 'about_content', 'cta_content', 'orbit_config']);
 
-    const map: Record<string, any> = {};
+    const map: Record<string, unknown> = {};
     if (!error && data) {
       data.forEach((row) => {
         map[row.id] = row.data;

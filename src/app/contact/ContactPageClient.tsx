@@ -7,7 +7,7 @@ import { getBudgetRanges, timelineOptions, type BudgetRangeItem } from '@/data/f
 
 import { siteConfig } from '@/data/siteConfig';
 import { Input, Textarea, Select, Breadcrumb, PhoneInput } from '@/components/ui';
-import type { EnquiryFormData, Service } from '@/types';
+import type { EnquiryFormData, Service, SiteConfig } from '@/types';
 import { SYNE_FONT } from '@/lib/fonts';
 import { trackGAEvent } from '@/components/GoogleAnalytics';
 import TurnstileWidget from '@/components/TurnstileWidget';
@@ -25,7 +25,7 @@ const INITIAL: EnquiryFormData = {
 
 interface ContactPageClientProps {
   initialServices?: Service[];
-  initialSettings?: any;
+  initialSettings?: SiteConfig;
 }
 
 export default function ContactPageClient({

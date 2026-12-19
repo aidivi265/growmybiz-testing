@@ -10,15 +10,24 @@ import ScheduleCallButton from '@/components/ScheduleCallButton';
 import BrandLogo from '@/components/BrandLogo';
 import { getClientSettings } from '@/lib/settingsClient';
 
+import type { SiteConfig } from '@/types';
+import type { PageVisibility } from '@/lib/pageVisibility';
+
 const CURRENT_YEAR = new Date().getFullYear();
 
+type FooterSiteConfig = SiteConfig & {
+  whatsappNumber?: string;
+  whatsappUrl?: string;
+  socialVisibility?: Record<string, boolean>;
+};
+
 interface FooterProps {
-  initialSettings?: any;
-  initialVisibility?: any;
+  initialSettings?: FooterSiteConfig;
+  initialVisibility?: PageVisibility | Record<string, boolean>;
 }
 
 export default function Footer({ initialSettings, initialVisibility }: FooterProps = {}) {
-  const [config, setConfig] = useState(initialSettings || defaultSiteConfig);
+  const [config, setConfig] = useState<FooterSiteConfig>(initialSettings || defaultSiteConfig);
   const [cta, setCta] = useState({
     heading: "Let's build something worth growing.",
     subheading: 'Ready to grow?',
@@ -29,7 +38,9 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
     defaultServices.map((s) => ({ id: s.id, title: s.title, slug: s.slug }))
   );
   const [pageVisibility, setPageVisibility] = useState<Record<string, boolean>>(
-    initialVisibility || {
+    initialVisibility
+      ? ({ ...initialVisibility } as Record<string, boolean>)
+      : {
       about: true,
       services: true,
       portfolio: true,
@@ -55,12 +66,13 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
       }
     });
 
-    const handleSettingsUpdated = (e: any) => {
-      if (e.detail) {
-        setConfig((prev: any) => ({
+    const handleSettingsUpdated = (e: Event) => {
+      const customEvent = e as CustomEvent<Partial<FooterSiteConfig>>;
+      if (customEvent.detail) {
+        setConfig((prev) => ({
           ...prev,
-          ...e.detail,
-          socialVisibility: e.detail.socialVisibility || prev.socialVisibility,
+          ...customEvent.detail,
+          socialVisibility: customEvent.detail.socialVisibility || prev.socialVisibility,
         }));
       }
     };
@@ -70,8 +82,14 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
     };
   }, []);
 
-  const rawSocial = config.social || defaultSiteConfig.social || {};
-  const visibility = (config as any).socialVisibility || (rawSocial as any)?._visibility || {};
+  const rawSocial = (config.social || defaultSiteConfig.social || {}) as Record<string, unknown> & {
+    linkedin?: string;
+    instagram?: string;
+    twitter?: string;
+    youtube?: string;
+    _visibility?: Record<string, boolean>;
+  };
+  const visibility: Record<string, boolean> = config.socialVisibility || rawSocial._visibility || {};
 
   const socialLinks = [
     {
@@ -117,8 +135,8 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
   ].filter((s) => {
     const isExplicitlyHidden =
       visibility[s.key] === false ||
-      (config as any)?.socialVisibility?.[s.key] === false ||
-      (rawSocial as any)?._visibility?.[s.key] === false;
+      config.socialVisibility?.[s.key] === false ||
+      rawSocial._visibility?.[s.key] === false;
     return !isExplicitlyHidden && Boolean(s.href && s.href.trim().length > 0);
   });
 
@@ -253,7 +271,7 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
                   { label: 'Free SEO Audit', href: '/audit', key: 'audit' },
                   { label: 'Start a Project', href: '/start-project', key: 'startProject' },
                 ]
-                  .filter((l) => (pageVisibility as any)[l.key] !== false)
+                  .filter((l) => pageVisibility[l.key] !== false)
                   .map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} prefetch={false}

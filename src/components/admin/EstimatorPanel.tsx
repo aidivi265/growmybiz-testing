@@ -5,13 +5,9 @@ import {
   Save,
   Check,
   Loader2,
-  Calculator,
   RefreshCw,
   ExternalLink,
   Code,
-  Sliders,
-  AlertCircle,
-  HelpCircle,
 } from 'lucide-react';
 import type { EstimatorConfig } from '@/data/estimatorConfig';
 import { defaultEstimatorConfig } from '@/data/estimatorConfig';
@@ -28,7 +24,6 @@ export default function EstimatorPanel() {
   const [activeTab, setActiveTab] = useState<'platforms' | 'tiers' | 'features'>('platforms');
 
   const loadConfig = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/estimator');
       if (res.ok) {
@@ -47,7 +42,9 @@ export default function EstimatorPanel() {
   };
 
   useEffect(() => {
-    loadConfig();
+    queueMicrotask(() => {
+      void loadConfig();
+    });
   }, []);
 
   const handleSave = async () => {
@@ -60,8 +57,8 @@ export default function EstimatorPanel() {
       try {
         payload = JSON.parse(jsonText);
         setConfig(payload);
-      } catch (err: any) {
-        setJsonError('Invalid JSON format: ' + err.message);
+      } catch (err: unknown) {
+        setJsonError('Invalid JSON format: ' + (err instanceof Error ? err.message : String(err)));
         setSaving(false);
         return;
       }
@@ -83,7 +80,7 @@ export default function EstimatorPanel() {
         const errData = await res.json();
         alert(`Error saving: ${errData.error || 'Server error'}`);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to save estimator config:', err);
       alert('Failed to save estimator configuration.');
     } finally {
@@ -240,7 +237,7 @@ export default function EstimatorPanel() {
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as 'platforms' | 'tiers' | 'features')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-[#477BDB] text-white'

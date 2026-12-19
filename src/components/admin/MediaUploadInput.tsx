@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { UploadCloud, Image as ImageIcon, Loader2, Check, X } from 'lucide-react';
-import Image from 'next/image';
+import { UploadCloud, Loader2, X } from 'lucide-react';
 
 interface MediaUploadInputProps {
   value: string;
@@ -112,6 +111,7 @@ export default function MediaUploadInput({
       {value && (
         <div className="mt-2 relative w-full h-28 rounded-lg overflow-hidden border border-white/10 bg-black/40 flex items-center justify-center p-2">
           {/* Native img tag ensures zero Next.js optimizer latency or domain blocking in admin */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- dynamic external/CMS URL */}
           <img
             src={value}
             alt="Preview"

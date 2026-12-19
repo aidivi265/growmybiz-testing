@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Save, Check, Loader2, Shield, FileText, Sparkles, ExternalLink, Eye, Edit3, Heading, List, Bold, Link2 } from 'lucide-react';
+import { Save, Check, Loader2, Shield, ExternalLink, Eye, Edit3, Heading, List, Bold } from 'lucide-react';
 
 const LEGAL_PAGES = [
   { slug: 'privacy-policy', label: 'Privacy Policy', path: '/legal/privacy-policy' },
@@ -21,24 +21,25 @@ export default function LegalPanel() {
   const [source, setSource] = useState('loading');
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
 
-  const loadDoc = async (slug: string) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/legal?slug=${slug}`);
-      if (res.ok) {
-        const json = await res.json();
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setLoading(true);
+    });
+    fetch(`/api/admin/legal?slug=${selectedSlug}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json) return;
         setDoc(json.doc || { title: '', content: '' });
         setSource(json.source || 'supabase');
-      }
-    } catch (e) {
-      console.error('Failed to load legal doc:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadDoc(selectedSlug);
+      })
+      .catch((e) => console.error('Failed to load legal doc:', e))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedSlug]);
 
   const handleSave = async () => {

@@ -105,7 +105,7 @@ async function isRateLimitedEdge(key: string, limit: number, windowMs: number): 
   return isRateLimited(key, limit, windowMs);
 }
 
-// ── Web Crypto HMAC Session Verifier for Edge Middleware ──────────────────────
+// ── Web Crypto HMAC Session Verifier for Node Proxy ──────────────────────
 function getEdgeSessionSecret(): string | null {
   const configured = (process.env.ADMIN_SESSION_SECRET || '').replace(/[\uFEFF]/g, '').trim();
   if (configured) return configured;
@@ -242,7 +242,7 @@ async function verifyAdminSessionEdge(token?: string | null): Promise<boolean> {
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
   const ip =

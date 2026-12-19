@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Globe, ExternalLink, Search, X, Sparkles, Filter, Layers } from 'lucide-react';
+import { ArrowUpRight, Globe, ExternalLink, Search, X, Filter, Layers } from 'lucide-react';
 import { portfolioItems as defaultPortfolioItems } from '@/data/portfolio';
 import { Breadcrumb } from '@/components/ui';
 import BeforeAfterSlider from '@/components/ui/BeforeAfterSlider';

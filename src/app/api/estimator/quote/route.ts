@@ -175,10 +175,10 @@ export async function POST(request: Request) {
         budgetFormatted,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Estimator quote submission error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to submit estimate. Please try again.' },
+      { error: error instanceof Error ? error.message : 'Failed to submit estimate. Please try again.' },
       { status: 500 }
     );
   }

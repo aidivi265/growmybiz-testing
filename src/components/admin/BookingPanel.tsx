@@ -8,15 +8,10 @@ import {
   Loader2,
   RefreshCw,
   ExternalLink,
-  Sparkles,
-  Sliders,
-  CheckCircle2,
   HelpCircle,
   Eye,
   MessageSquare,
   Phone,
-  Shield,
-  Layers,
 } from 'lucide-react';
 import type { BookingConfig } from '@/data/bookingConfig';
 import { defaultBookingConfig, getBookingEmbedUrl } from '@/data/bookingConfig';
@@ -29,27 +24,25 @@ export default function BookingPanel() {
   const [source, setSource] = useState<'supabase' | 'default'>('default');
   const [previewTab, setPreviewTab] = useState<'calendar' | 'callback'>('calendar');
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/booking');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.config) {
-          setConfig(data.config);
-          setSource(data.source || 'supabase');
-          setPreviewTab(data.config.defaultView || 'calendar');
-        }
-      }
-    } catch (err) {
-      console.error('Failed to load booking config:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+    fetch('/api/admin/booking')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.config) return;
+        setConfig(data.config);
+        setSource(data.source || 'supabase');
+        setPreviewTab(data.config.defaultView || 'calendar');
+      })
+      .catch((err) => {
+        console.error('Failed to load booking config:', err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSave = async () => {
@@ -69,8 +62,8 @@ export default function BookingPanel() {
       setSaved(true);
       setSource('supabase');
       setTimeout(() => setSaved(false), 3000);
-    } catch (err: any) {
-      alert(err.message || 'Error saving calendar booking config');
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Error saving calendar booking config');
     } finally {
       setSaving(false);
     }
@@ -218,7 +211,7 @@ export default function BookingPanel() {
                 return (
                   <div
                     key={p.id}
-                    onClick={() => setConfig({ ...config, provider: p.id as any })}
+                    onClick={() => setConfig({ ...config, provider: p.id as BookingConfig['provider'] })}
                     className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all ${
                       isSelected
                         ? 'bg-gradient-to-br from-[#477BDB]/20 to-white/[0.04] border-[#477BDB] shadow-md shadow-blue-900/20'
@@ -356,7 +349,7 @@ export default function BookingPanel() {
                 <label className="text-xs font-medium text-white/60 mb-1 block">Default Initial View</label>
                 <select
                   value={config.defaultView}
-                  onChange={(e) => setConfig({ ...config, defaultView: e.target.value as any })}
+                  onChange={(e) => setConfig({ ...config, defaultView: e.target.value as BookingConfig['defaultView'] })}
                   className="w-full px-3 py-2 text-xs bg-black/40 border border-white/15 rounded-xl text-white outline-none focus:border-[#477BDB]"
                 >
                   <option value="calendar" className="bg-slate-900">Live Calendar Embed</option>
@@ -368,7 +361,7 @@ export default function BookingPanel() {
                 <label className="text-xs font-medium text-white/60 mb-1 block">Widget Theme</label>
                 <select
                   value={config.theme}
-                  onChange={(e) => setConfig({ ...config, theme: e.target.value as any })}
+                  onChange={(e) => setConfig({ ...config, theme: e.target.value as BookingConfig['theme'] })}
                   className="w-full px-3 py-2 text-xs bg-black/40 border border-white/15 rounded-xl text-white outline-none focus:border-[#477BDB]"
                 >
                   <option value="dark" className="bg-slate-900">Dark (Matches Site)</option>

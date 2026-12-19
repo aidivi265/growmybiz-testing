@@ -25,7 +25,7 @@ export default function BrandLogo({
   variant = 'full',
   size = 'md',
   theme = 'auto',
-  showTagline = false,
+  showTagline: _showTagline = false,
   centered = false,
   className = '',
   asLink = true,
@@ -77,7 +77,6 @@ export default function BrandLogo({
 
   const isDarkSurface = theme === 'dark';
   const textPrimaryColor = isDarkSurface ? 'text-white' : 'text-[#0F1C31]';
-  const taglineColor = isDarkSurface ? 'text-white/60' : 'text-[#506680]';
 
   // ─── Center-aligned Icon with Solid White Background ──────────────────────
   const iconBadge = (

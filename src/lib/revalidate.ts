@@ -75,13 +75,13 @@ export function revalidateContentCache(
       revalidatedPaths: pathsPurged,
       timestamp: new Date().toISOString(),
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error(`[Revalidation Error] Failed during cache purge for ${entity}:`, err);
     return {
       success: false,
       revalidatedPaths: pathsPurged,
       timestamp: new Date().toISOString(),
-      error: err?.message || String(err),
+      error: err instanceof Error ? err.message : String(err),
     };
   }
 }

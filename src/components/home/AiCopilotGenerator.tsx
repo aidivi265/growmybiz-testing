@@ -6,14 +6,9 @@ import {
   Sparkles,
   Bot,
   Cpu,
-  Zap,
   ArrowRight,
-  Layers,
-  Database,
-  ShieldCheck,
   CheckCircle2,
   Calendar,
-  MessageSquare,
   Workflow,
   RefreshCw,
   Terminal,
@@ -84,7 +79,7 @@ export default function AiCopilotGenerator() {
   const [selectedPresetId, setSelectedPresetId] = useState<string>('ai-agents');
   const [customGoal, setCustomGoal] = useState<string>('');
   const [isSimulating, setIsSimulating] = useState<boolean>(false);
-  const [simulationStep, setSimulationStep] = useState<number>(0);
+  const [, setSimulationStep] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<'stack' | 'timeline' | 'automation'>('stack');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [, startTransition] = useTransition();

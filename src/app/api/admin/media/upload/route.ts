@@ -75,11 +75,12 @@ export async function POST(request: Request) {
       });
 
     // Self-healing: if bucket does not exist, initialize public bucket and retry upload
+    const uploadErrDetails = uploadError as unknown as { statusCode?: number | string; status?: number } | null;
     if (
       uploadError &&
       (uploadError.message?.toLowerCase().includes('not found') ||
-        (uploadError as any).statusCode === 404 ||
-        (uploadError as any).status === 404)
+        uploadErrDetails?.statusCode === 404 ||
+        uploadErrDetails?.status === 404)
     ) {
       console.warn('[Storage Notice] Bucket "growmybizz-media" not found. Self-healing public bucket initialization...');
       const { error: createError } = await supabaseAdmin.storage.createBucket('growmybizz-media', {
@@ -119,8 +120,11 @@ export async function POST(request: Request) {
       size: file.size,
       mimeType: contentType,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Media upload error:', error);
-    return NextResponse.json({ error: error?.message || 'Internal server error during upload.' }, { status: 500 });
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Internal server error during upload.' },
+      { status: 500 }
+    );
   }
 }

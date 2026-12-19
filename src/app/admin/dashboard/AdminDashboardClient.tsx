@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -304,6 +304,48 @@ export default function AdminDashboardClient() {
 }
 
 // ─── Dashboard Home ───────────────────────────────────────────────────────────
+interface AdminLiveCounts {
+  leads?: InquiryRecord[];
+  servicesCount?: number;
+  portfolioCount?: number;
+  blogCount?: number;
+}
+
+async function fetchAdminLiveCounts(): Promise<AdminLiveCounts> {
+  try {
+    const [leadsRes, servicesRes, portfolioRes, blogRes] = await Promise.allSettled([
+      fetch('/api/admin/inquiries').then((res) => (res.ok ? res.json() : { leads: [] })),
+      fetch('/api/admin/services').then((res) => (res.ok ? res.json() : { services: [] })),
+      fetch('/api/admin/portfolio').then((res) => (res.ok ? res.json() : { projects: [] })),
+      fetch('/api/admin/insights').then((res) => (res.ok ? res.json() : { articles: [] })),
+    ]);
+
+    return {
+      leads:
+        leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value?.leads)
+          ? leadsRes.value.leads
+          : undefined,
+      servicesCount:
+        servicesRes.status === 'fulfilled' && Array.isArray(servicesRes.value?.services)
+          ? servicesRes.value.services.length
+          : undefined,
+      portfolioCount:
+        portfolioRes.status === 'fulfilled' && Array.isArray(portfolioRes.value?.projects)
+          ? portfolioRes.value.projects.length
+          : undefined,
+      blogCount:
+        blogRes.status === 'fulfilled' && Array.isArray(blogRes.value?.articles)
+          ? blogRes.value.articles.length > 0
+            ? blogRes.value.articles.length
+            : blogPosts.length
+          : undefined,
+    };
+  } catch (err) {
+    console.warn('Failed to fetch live admin stats:', err);
+    return {};
+  }
+}
+
 function DashboardHome({ setSection }: { setSection: (s: string) => void }) {
   const [leads, setLeads] = useState<InquiryRecord[]>([]);
   const [servicesCount, setServicesCount] = useState<number>(services.length);
@@ -312,39 +354,33 @@ function DashboardHome({ setSection }: { setSection: (s: string) => void }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const applyLiveCounts = useCallback((counts: AdminLiveCounts) => {
+    if (counts.leads) setLeads(counts.leads);
+    if (counts.servicesCount !== undefined) setServicesCount(counts.servicesCount);
+    if (counts.portfolioCount !== undefined) setPortfolioCount(counts.portfolioCount);
+    if (counts.blogCount !== undefined) setBlogCount(counts.blogCount);
+  }, []);
+
   const fetchLiveCounts = async () => {
     setRefreshing(true);
-    try {
-      const [leadsRes, servicesRes, portfolioRes, blogRes] = await Promise.allSettled([
-        fetch('/api/admin/inquiries').then((res) => (res.ok ? res.json() : { leads: [] })),
-        fetch('/api/admin/services').then((res) => (res.ok ? res.json() : { services: [] })),
-        fetch('/api/admin/portfolio').then((res) => (res.ok ? res.json() : { projects: [] })),
-        fetch('/api/admin/insights').then((res) => (res.ok ? res.json() : { articles: [] })),
-      ]);
-
-      if (leadsRes.status === 'fulfilled' && Array.isArray(leadsRes.value?.leads)) {
-        setLeads(leadsRes.value.leads);
-      }
-      if (servicesRes.status === 'fulfilled' && Array.isArray(servicesRes.value?.services)) {
-        setServicesCount(servicesRes.value.services.length);
-      }
-      if (portfolioRes.status === 'fulfilled' && Array.isArray(portfolioRes.value?.projects)) {
-        setPortfolioCount(portfolioRes.value.projects.length);
-      }
-      if (blogRes.status === 'fulfilled' && Array.isArray(blogRes.value?.articles)) {
-        setBlogCount(blogRes.value.articles.length > 0 ? blogRes.value.articles.length : blogPosts.length);
-      }
-    } catch (err) {
-      console.warn('Failed to fetch live admin stats:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+    const counts = await fetchAdminLiveCounts();
+    applyLiveCounts(counts);
+    setLoading(false);
+    setRefreshing(false);
   };
 
   useEffect(() => {
-    fetchLiveCounts();
-  }, []);
+    let ignore = false;
+    fetchAdminLiveCounts().then((counts) => {
+      if (ignore) return;
+      applyLiveCounts(counts);
+      setLoading(false);
+      setRefreshing(false);
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [applyLiveCounts]);
 
   const stats = [
     { label: 'Inbound Inquiries', count: leads.length, section: 'leads', highlight: true },
@@ -881,8 +917,22 @@ function PanelWrapper({
 }
 
 // ─── Site Config Panel (Business Details & Social Channels Only) ──────────────
+type SocialPlatform = 'linkedin' | 'instagram' | 'twitter' | 'youtube';
+
+interface SiteConfigFormState {
+  siteName: string;
+  tagline: string;
+  description: string;
+  email: string;
+  phone: string;
+  address: string;
+  whatsappNumber: string;
+  social?: Partial<Record<SocialPlatform, string>>;
+  socialVisibility?: Partial<Record<SocialPlatform, boolean>>;
+}
+
 function SiteConfigPanel({ setSection }: { setSection: (s: string) => void }) {
-  const [data, setData] = useState({
+  const [data, setData] = useState<SiteConfigFormState>({
     siteName: siteConfig.siteName,
     tagline: siteConfig.tagline,
     description: siteConfig.description,
@@ -991,7 +1041,7 @@ function SiteConfigPanel({ setSection }: { setSection: (s: string) => void }) {
               <label className="block text-xs font-medium text-white/60 mb-1.5">{f.label}</label>
               <input
                 type="text"
-                value={(data as any)[f.key] || ''}
+                value={data[f.key] || ''}
                 onChange={(e) => setData({ ...data, [f.key]: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-[#0d0d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-[#3b82d4]"
               />
@@ -1023,7 +1073,7 @@ function SiteConfigPanel({ setSection }: { setSection: (s: string) => void }) {
               { label: 'Twitter / X', key: 'twitter' as const, placeholder: 'https://x.com/growmybiz24' },
               { label: 'YouTube', key: 'youtube' as const, placeholder: 'https://youtube.com/@growmybiz24' },
             ].map((s) => {
-              const isVisible = (data.socialVisibility as any)?.[s.key] !== false;
+              const isVisible = data.socialVisibility?.[s.key] !== false;
               return (
                 <div key={s.key} className="p-3 rounded-xl bg-[#0d0d14] border border-white/[0.06] space-y-2">
                   <div className="flex items-center justify-between">
@@ -1032,7 +1082,7 @@ function SiteConfigPanel({ setSection }: { setSection: (s: string) => void }) {
                       type="button"
                       onClick={() =>
                         setData((prev) => {
-                          const currentVis = (prev.socialVisibility as any)?.[s.key] !== false;
+                          const currentVis = prev.socialVisibility?.[s.key] !== false;
                           return {
                             ...prev,
                             socialVisibility: {
@@ -1053,7 +1103,7 @@ function SiteConfigPanel({ setSection }: { setSection: (s: string) => void }) {
                   </div>
                   <input
                     type="text"
-                    value={(data.social as any)?.[s.key] || ''}
+                    value={data.social?.[s.key] || ''}
                     placeholder={s.placeholder}
                     onChange={(e) =>
                       setData({

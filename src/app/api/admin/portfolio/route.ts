@@ -10,6 +10,37 @@ async function checkAuth(): Promise<boolean> {
   return verifySessionToken(token);
 }
 
+interface PortfolioMetricEntry {
+  label: string;
+  value: string;
+}
+
+interface PortfolioDbRow {
+  id: string;
+  slug: string;
+  title: string;
+  client: string;
+  category: string;
+  industry?: string;
+  serviceSlug?: string;
+  live_url?: string;
+  liveUrl?: string;
+  thumbnail?: string;
+  challenge?: string;
+  solution?: string;
+  outcome?: string;
+  deliverables?: string[];
+  metrics?: PortfolioMetricEntry[];
+  technologies?: string[];
+  gallery?: string[];
+  is_concept?: boolean;
+  is_featured?: boolean;
+  is_published?: boolean;
+  year?: string | number;
+  order_index?: number;
+  [key: string]: unknown;
+}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_THUMBNAIL = '/portfolio/ecommerce-ux.svg';
 
@@ -27,11 +58,11 @@ export async function GET() {
 
     if (!error && Array.isArray(data)) {
       // Normalize snake_case DB columns to both formats so UI components never break
-      const normalizedProjects = data.map((p) => {
-        const rawMetrics = Array.isArray(p.metrics) ? p.metrics : [];
-        const industry = (p as any).industry || rawMetrics.find((m: any) => m.label === '_industry')?.value || '';
-        const serviceSlug = (p as any).serviceSlug || rawMetrics.find((m: any) => m.label === '_serviceSlug')?.value || 'web-app-development';
-        const liveUrl = (p as any).live_url || (p as any).liveUrl || rawMetrics.find((m: any) => m.label === '_liveUrl')?.value || '';
+      const normalizedProjects = (data as PortfolioDbRow[]).map((p) => {
+        const rawMetrics: PortfolioMetricEntry[] = Array.isArray(p.metrics) ? p.metrics : [];
+        const industry = p.industry || rawMetrics.find((m) => m.label === '_industry')?.value || '';
+        const serviceSlug = p.serviceSlug || rawMetrics.find((m) => m.label === '_serviceSlug')?.value || 'web-app-development';
+        const liveUrl = p.live_url || p.liveUrl || rawMetrics.find((m) => m.label === '_liveUrl')?.value || '';
 
         return {
           ...p,
@@ -119,9 +150,9 @@ export async function POST(request: Request) {
 
     // Pack liveUrl into metrics JSONB so no missing-column error can occur
     const targetLiveUrl = (liveUrl || live_url || '').trim();
-    let metricsArray = Array.isArray(metrics) ? [...metrics] : [];
+    let metricsArray: PortfolioMetricEntry[] = Array.isArray(metrics) ? [...metrics] : [];
     if (targetLiveUrl) {
-      metricsArray = metricsArray.filter((m: any) => m.label !== '_liveUrl');
+      metricsArray = metricsArray.filter((m) => m.label !== '_liveUrl');
       metricsArray.push({ label: '_liveUrl', value: targetLiveUrl });
     }
 
@@ -179,9 +210,12 @@ export async function POST(request: Request) {
     revalidatePath('/');
 
     return NextResponse.json({ success: true, project: data });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Portfolio create error:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to create portfolio item.' }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to create portfolio item.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -194,7 +228,7 @@ export async function PUT(request: Request) {
   try {
     const body = await request.json();
     const { id, liveUrl, live_url, ...rawUpdates } = body;
-    const updates: Record<string, any> = { ...rawUpdates };
+    const updates: Record<string, unknown> = { ...rawUpdates };
 
     if (!id) {
       return NextResponse.json({ error: 'Project ID is required.' }, { status: 400 });
@@ -203,8 +237,10 @@ export async function PUT(request: Request) {
     // Safely update liveUrl inside metrics JSONB
     if (liveUrl !== undefined || live_url !== undefined) {
       const targetLiveUrl = (liveUrl || live_url || '').trim();
-      let metricsArray = Array.isArray(updates.metrics) ? [...updates.metrics] : [];
-      metricsArray = metricsArray.filter((m: any) => m.label !== '_liveUrl');
+      let metricsArray: PortfolioMetricEntry[] = Array.isArray(updates.metrics)
+        ? [...(updates.metrics as PortfolioMetricEntry[])]
+        : [];
+      metricsArray = metricsArray.filter((m) => m.label !== '_liveUrl');
       if (targetLiveUrl) {
         metricsArray.push({ label: '_liveUrl', value: targetLiveUrl });
       }
@@ -213,11 +249,11 @@ export async function PUT(request: Request) {
 
     const isUuid = UUID_REGEX.test(id);
 
-    if (updates.slug) {
+    if (typeof updates.slug === 'string' && updates.slug) {
       updates.slug = updates.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/(^-|-$)+/g, '');
     }
 
-    if (updates.thumbnail && !updates.thumbnail.trim()) {
+    if (typeof updates.thumbnail === 'string' && updates.thumbnail && !updates.thumbnail.trim()) {
       updates.thumbnail = DEFAULT_THUMBNAIL;
     }
 
@@ -234,7 +270,7 @@ export async function PUT(request: Request) {
     if (error) {
       if (error.code === '23505' || error.message?.includes('duplicate key') || error.message?.includes('unique constraint')) {
         return NextResponse.json(
-          { error: `URL slug "${updates.slug}" is already taken by another project. Please choose another.` },
+          { error: `URL slug "${String(updates.slug)}" is already taken by another project. Please choose another.` },
           { status: 400 }
         );
       }
@@ -247,9 +283,12 @@ export async function PUT(request: Request) {
     revalidatePath('/');
 
     return NextResponse.json({ success: true, project: data });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Portfolio update error:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to update portfolio item.' }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to update portfolio item.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -283,9 +322,12 @@ export async function DELETE(request: Request) {
     revalidatePath('/');
 
     return NextResponse.json({ success: true, deleted: id });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Portfolio delete error:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to delete portfolio item.' }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to delete portfolio item.' },
+      { status: 500 }
+    );
   }
 }
 
@@ -326,8 +368,11 @@ export async function PATCH(request: Request) {
     revalidatePath('/');
 
     return NextResponse.json({ success: true, reorderedCount: items.length });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Portfolio reorder error:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to reorder projects' }, { status: 500 });
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Failed to reorder projects' },
+      { status: 500 }
+    );
   }
 }

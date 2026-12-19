@@ -136,8 +136,11 @@ export async function POST(request: Request) {
       revalidatedPaths: Array.from(new Set([...(body.path ? [body.path] : []), ...result.revalidatedPaths])),
       timestamp: result.timestamp,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Revalidation API error:', err);
-    return NextResponse.json({ error: 'Revalidation failed', details: err?.message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Revalidation failed', details: err instanceof Error ? err.message : undefined },
+      { status: 500 }
+    );
   }
 }

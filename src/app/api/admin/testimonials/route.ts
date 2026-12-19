@@ -3,7 +3,6 @@ import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
 import { supabaseAdmin } from '@/lib/supabaseServer';
-import { testimonials as staticTestimonials } from '@/data/company';
 
 async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies();

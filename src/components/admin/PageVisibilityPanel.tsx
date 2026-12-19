@@ -159,8 +159,8 @@ export default function PageVisibilityPanel() {
         );
       }
       setTimeout(() => setSaved(false), 2500);
-    } catch (err: any) {
-      setError(err?.message || 'Error saving visibility settings.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error saving visibility settings.');
     } finally {
       setSaving(false);
     }

@@ -148,8 +148,8 @@ export async function verifyTurnstileToken(
       success: false,
       error: 'Bot verification failed. Please reload the page and try again.',
     };
-  } catch (err: any) {
-    if (err?.name === 'AbortError') {
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') {
       console.warn('[SECURITY] Turnstile siteverify timed out after 4s.');
     } else {
       console.error('[SECURITY] Error contacting Turnstile siteverify:', err);

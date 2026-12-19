@@ -1,5 +1,4 @@
 import { ImageResponse } from 'next/og';
-import { siteConfig } from '@/data/siteConfig';
 
 export const runtime = 'nodejs';
 

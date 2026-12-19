@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseServer';
-import { sanitizeString, escapeHtml, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
+import { sanitizeString, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
 import { sendLeadNotificationEmail } from '@/lib/email';
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
       message: 'Inquiry received. Our team will connect with you right away.',
       whatsappActionUrl,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Quick inquiry error:', error);
     return NextResponse.json({ error: 'Failed to submit inquiry.' }, { status: 500 });
   }

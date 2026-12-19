@@ -9,7 +9,10 @@ interface TestimonialsSectionProps {
 
 export default function TestimonialsSection({ testimonials: propTestimonials }: TestimonialsSectionProps) {
   const pool = Array.isArray(propTestimonials) ? propTestimonials : defaultTestimonials;
-  const activeTestimonials = pool.filter((t) => (t as any).is_published ?? (t as any).published ?? true);
+  const activeTestimonials = pool.filter((t) => {
+    const meta = t as Testimonial & { is_published?: boolean; published?: boolean };
+    return meta.is_published ?? meta.published ?? true;
+  });
 
   if (!activeTestimonials || activeTestimonials.length === 0) return null;
 

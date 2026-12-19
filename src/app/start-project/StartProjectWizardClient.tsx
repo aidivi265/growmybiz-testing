@@ -7,17 +7,12 @@ import {
   ArrowLeft,
   CheckCircle2,
   Sparkles,
-  Building2,
   Code2,
   Layers,
   Palette,
   Bot,
   TrendingUp,
   ShieldCheck,
-  FileText,
-  DollarSign,
-  Clock,
-  ExternalLink,
 } from 'lucide-react';
 import { SYNE_FONT } from '@/lib/fonts';
 import TurnstileWidget from '@/components/TurnstileWidget';
@@ -117,21 +112,21 @@ export default function StartProjectWizardClient() {
   // Slide 4: Budget & Timeline
   const [budgetRange, setBudgetRange] = useState(activeBudgetRanges[1].range);
   const [targetTimeline, setTargetTimeline] = useState(TIMELINE_OPTIONS[1]);
-  const [urgencyLevel, setUrgencyLevel] = useState('Standard');
+  const [urgencyLevel] = useState('Standard');
 
   // Slide 5: Asset Readiness
   const [assetsLogo, setAssetsLogo] = useState(true);
   const [assetsCopy, setAssetsCopy] = useState(false);
   const [assetsPhotos, setAssetsPhotos] = useState(false);
   const [assetsDomain, setAssetsDomain] = useState(false);
-  const [assetsNotes, setAssetsNotes] = useState('');
+  const [assetsNotes] = useState('');
 
   // Submission State
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedReceipt, setSubmittedReceipt] = useState<string | null>(null);
   const [submittedToken, setSubmittedToken] = useState<string | null>(null);
-  const [honeypot, setHoneypot] = useState('');
+  const [honeypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 

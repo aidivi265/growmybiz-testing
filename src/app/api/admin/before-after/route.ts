@@ -5,6 +5,11 @@ import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
 import { supabaseAdmin } from '@/lib/supabaseServer';
 import { defaultBeforeAfterShowcases, BeforeAfterShowcase } from '@/data/beforeAfterShowcase';
 
+interface BeforeAfterPayload {
+  items?: BeforeAfterShowcase[];
+  lastUpdated?: string;
+}
+
 async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
@@ -24,10 +29,11 @@ export async function GET() {
       .eq('id', 'before_after_showcase')
       .maybeSingle();
 
-    if (!error && data?.data && Array.isArray((data.data as any)?.items)) {
+    const storedShowcase = data?.data as BeforeAfterPayload | null | undefined;
+    if (!error && storedShowcase && Array.isArray(storedShowcase.items)) {
       return NextResponse.json({
         success: true,
-        items: (data.data as any).items,
+        items: storedShowcase.items,
         source: 'supabase',
       });
     }
@@ -83,15 +89,16 @@ export async function POST(request: Request) {
     revalidatePath('/');
     revalidatePath('/portfolio');
 
+    const savedShowcase = data.data as BeforeAfterPayload | null | undefined;
     return NextResponse.json({
       success: true,
       message: 'Before & After showcases updated and published successfully.',
-      items: (data.data as any)?.items || items,
+      items: savedShowcase?.items || items,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[Admin Before-After Error]:', err);
     return NextResponse.json(
-      { error: err?.message || 'Failed to update showcases.' },
+      { error: err instanceof Error ? err.message : 'Failed to update showcases.' },
       { status: 500 }
     );
   }

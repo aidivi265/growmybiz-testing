@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Edit2, Trash2, Eye, Loader2, Check, X, Briefcase, Sparkles, Layers, ShieldCheck, AlertCircle, Save } from 'lucide-react';
+import { Plus, Edit2, Trash2, Eye, Loader2, Check, X, Briefcase, Layers, ShieldCheck, AlertCircle, Save } from 'lucide-react';
 import type { Service, PortfolioItem } from '@/types';
 import { defaultServiceCategories } from '@/data/serviceCategories';
 
@@ -50,7 +50,6 @@ export default function ServicesPanel() {
   });
 
   const loadData = async () => {
-    setLoading(true);
     try {
       const [servicesRes, portfolioRes] = await Promise.all([
         fetch('/api/admin/services'),
@@ -78,7 +77,9 @@ export default function ServicesPanel() {
   };
 
   useEffect(() => {
-    loadData();
+    queueMicrotask(() => {
+      void loadData();
+    });
   }, []);
 
   useEffect(() => {
@@ -90,7 +91,9 @@ export default function ServicesPanel() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isModalOpen]);
 
-  const toggleServiceVisibility = async (s: any) => {
+  type AdminServiceRow = Service & { is_published?: boolean };
+
+  const toggleServiceVisibility = async (s: AdminServiceRow) => {
     const currentStatus = s.is_published !== false;
     const nextStatus = !currentStatus;
     setTogglingId(s.id || s.slug);
@@ -107,7 +110,7 @@ export default function ServicesPanel() {
         setServices((prev) =>
           prev.map((item) =>
             item.id === s.id || item.slug === s.slug
-              ? ({ ...item, is_published: nextStatus } as any)
+              ? ({ ...item, is_published: nextStatus } as AdminServiceRow)
               : item
           )
         );
@@ -152,7 +155,7 @@ export default function ServicesPanel() {
       icon_name: s.icon || 'Code2',
       color: s.color || '#477BDB',
       featured: s.featured ?? true,
-      is_published: (s as any).is_published !== false,
+      is_published: (s as AdminServiceRow).is_published !== false,
       deliverables_text: deliverables,
     });
     setIsModalOpen(true);
@@ -426,13 +429,13 @@ export default function ServicesPanel() {
                             onClick={() => toggleServiceVisibility(s)}
                             disabled={togglingId === (s.id || s.slug)}
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border transition-all cursor-pointer ${
-                              (s as any).is_published !== false
+                              (s as AdminServiceRow).is_published !== false
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
                                 : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
                             }`}
                             title="Click to toggle Show/Hide on website"
                           >
-                            {(s as any).is_published !== false ? (
+                            {(s as AdminServiceRow).is_published !== false ? (
                               <>
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                 <span>Live &amp; Visible</span>

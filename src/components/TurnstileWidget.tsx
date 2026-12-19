@@ -10,7 +10,7 @@ declare global {
         options: {
           sitekey: string;
           callback?: (token: string) => void;
-          'error-callback'?: (error: any) => void;
+          'error-callback'?: (error: unknown) => void;
           'expired-callback'?: () => void;
           theme?: 'light' | 'dark' | 'auto';
           size?: 'normal' | 'compact' | 'flexible';
@@ -27,7 +27,7 @@ declare global {
 interface TurnstileWidgetProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
-  onError?: (error: any) => void;
+  onError?: (error: unknown) => void;
   resetKey?: number;
   theme?: 'light' | 'dark' | 'auto';
   size?: 'normal' | 'compact' | 'flexible';

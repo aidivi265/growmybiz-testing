@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  ArrowRight,
   MessageCircle,
   Calendar,
   Calculator,
@@ -22,14 +21,12 @@ import {
   ChevronDown,
   ChevronUp,
   Sparkles,
-  Loader2,
-  Lock,
 } from 'lucide-react';
 import PhoneInput from '@/components/ui/PhoneInput';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { ScheduleCallModal } from '@/components/ScheduleCallModal';
 import { trackGAEvent } from '@/components/GoogleAnalytics';
-import type { AuditResult, AuditIssue } from '@/app/api/audit/route';
+import type { AuditResult } from '@/app/api/audit/route';
 
 const SCAN_STEPS = [
   'Establishing secure connection and checking SSL encryption...',
@@ -43,7 +40,7 @@ export default function WebsiteAuditClient() {
   const [url, setUrl] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [name, setName] = useState('');
+  const [name] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
@@ -64,21 +61,23 @@ export default function WebsiteAuditClient() {
       const params = new URLSearchParams(window.location.search);
       const paramUrl = params.get('url');
       if (paramUrl) {
-        setUrl(paramUrl);
+        queueMicrotask(() => setUrl(paramUrl));
       }
     }
   }, []);
 
   // Stepped scanning simulation
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (loading) {
-      setScanStepIndex(0);
+      queueMicrotask(() => setScanStepIndex(0));
       interval = setInterval(() => {
         setScanStepIndex((prev) => (prev < SCAN_STEPS.length - 1 ? prev + 1 : prev));
       }, 1600);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [loading]);
 
   const handleRunAudit = async (e: React.FormEvent) => {
@@ -125,9 +124,11 @@ export default function WebsiteAuditClient() {
         event_label: data.report.domain,
         value: data.report.overallScore,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Audit submission error:', err);
-      setErrorMessage(err.message || 'Audit failed. Please check the domain and try again.');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Audit failed. Please check the domain and try again.'
+      );
     } finally {
       setLoading(false);
       setTurnstileResetKey((k) => k + 1);

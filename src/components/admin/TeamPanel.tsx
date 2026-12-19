@@ -13,27 +13,29 @@ export default function TeamPanel() {
   const [source, setSource] = useState<string>('loading');
   const [activeMemberIndex, setActiveMemberIndex] = useState(0);
 
-  const loadMembers = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/team');
-      if (res.ok) {
-        const data = await res.json();
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/team')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
         setMembers(data.members || []);
         setSource(data.source || 'supabase');
-      }
-    } catch (e) {
-      console.error('Failed to load team members:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadMembers();
+      })
+      .catch((e) => console.error('Failed to load team members:', e))
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const handleMemberChange = (index: number, field: keyof TeamMember, value: any) => {
+  const handleMemberChange = <K extends keyof TeamMember>(
+    index: number,
+    field: K,
+    value: TeamMember[K]
+  ) => {
     const updated = [...members];
     updated[index] = { ...updated[index], [field]: value };
     setMembers(updated);
@@ -148,6 +150,7 @@ export default function TeamPanel() {
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-8 h-8 rounded-full overflow-hidden bg-white/10 shrink-0">
                   {m.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- dynamic team avatar URL
                     <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" />
                   ) : (
                     <Users size={16} className="text-white/40 m-2" />
@@ -320,6 +323,7 @@ export default function TeamPanel() {
                   <Sparkles size={11} className="text-[#477BDB]" /> Live Preview
                 </div>
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/10 bg-white/5">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- dynamic team avatar preview URL */}
                   <img
                     src={currentMember.avatar || '/swati-yadav-avatar.svg'}
                     alt={currentMember.name}

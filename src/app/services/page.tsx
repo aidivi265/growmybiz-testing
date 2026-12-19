@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Calculator, Sparkles, Search } from 'lucide-react';
+import { ArrowRight, Calculator, Search } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { fetchServices, fetchPageVisibility } from '@/lib/dal';
 import { Section, Card, Breadcrumb } from '@/components/ui';

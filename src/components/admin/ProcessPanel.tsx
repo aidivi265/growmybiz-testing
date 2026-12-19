@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Save, Check, Loader2, Plus, Trash2, ArrowUp, ArrowDown, ChevronRight, Layers, Sparkles } from 'lucide-react';
+import { Save, Check, Loader2, Plus, Trash2, ArrowUp, ArrowDown, Sparkles } from 'lucide-react';
 import type { ProcessStep } from '@/types';
 
 export default function ProcessPanel() {
@@ -13,7 +13,6 @@ export default function ProcessPanel() {
   const [activeStepIndex, setActiveStepIndex] = useState(0);
 
   const loadSteps = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/process');
       if (res.ok) {
@@ -29,10 +28,16 @@ export default function ProcessPanel() {
   };
 
   useEffect(() => {
-    loadSteps();
+    queueMicrotask(() => {
+      void loadSteps();
+    });
   }, []);
 
-  const handleStepChange = (index: number, field: keyof ProcessStep, value: any) => {
+  const handleStepChange = <K extends keyof ProcessStep>(
+    index: number,
+    field: K,
+    value: ProcessStep[K]
+  ) => {
     const updated = [...steps];
     updated[index] = { ...updated[index], [field]: value };
     setSteps(updated);

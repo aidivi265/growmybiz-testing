@@ -5,7 +5,6 @@ import { ChevronDown, Search, Check, Globe } from 'lucide-react';
 import {
   Country,
   COUNTRIES,
-  DEFAULT_COUNTRY,
   getCountryByCode,
   parseInternationalPhone,
 } from '@/data/countries';
@@ -61,20 +60,23 @@ export default function PhoneInput({
   const [nationalNumber, setNationalNumber] = useState<string>(initialParsed.nationalNumber || '');
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const countryCodeRef = useRef(selectedCountry.code);
+
+  useEffect(() => {
+    countryCodeRef.current = selectedCountry.code;
+  }, [selectedCountry.code]);
 
   // Sync with external value changes (e.g. form resets)
   useEffect(() => {
-    if (value === '') {
-      if (nationalNumber !== '') setNationalNumber('');
-      return;
-    }
-    const parsed = parseInternationalPhone(value, selectedCountry.code);
-    if (parsed.country.code !== selectedCountry.code) {
-      setSelectedCountry(parsed.country);
-    }
-    if (parsed.nationalNumber !== nationalNumber) {
-      setNationalNumber(parsed.nationalNumber);
-    }
+    queueMicrotask(() => {
+      if (value === '') {
+        setNationalNumber((prev) => (prev !== '' ? '' : prev));
+        return;
+      }
+      const parsed = parseInternationalPhone(value, countryCodeRef.current);
+      setSelectedCountry((prev) => (parsed.country.code !== prev.code ? parsed.country : prev));
+      setNationalNumber((prev) => (parsed.nationalNumber !== prev ? parsed.nationalNumber : prev));
+    });
   }, [value]);
 
   // Close dropdown on click outside or Escape

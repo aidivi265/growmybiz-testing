@@ -81,7 +81,7 @@ export async function POST(
         : 'Mockup details updated successfully.',
       project: sanitizeProjectResponse(updated),
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error updating mockup:', error);
     return NextResponse.json({ error: 'Server error updating mockup.' }, { status: 500 });
   }

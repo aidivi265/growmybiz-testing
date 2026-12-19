@@ -2,7 +2,7 @@
 
 
 
-import { X, Printer, Shield, CheckCircle, FileText, AlertTriangle } from 'lucide-react';
+import { X, Printer, Shield, CheckCircle, AlertTriangle } from 'lucide-react';
 import type { ProjectRecord, MilestoneItem } from '@/types/project';
 
 interface DocumentModalProps {

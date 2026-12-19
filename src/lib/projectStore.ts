@@ -181,7 +181,7 @@ export async function getProjectByReceiptId(receiptId: string): Promise<ProjectR
     if (!pErr && pData && pData.data) {
       return pData.data as ProjectRecord;
     }
-  } catch (err) {
+  } catch {
     // projects table might not exist yet; fall through
   }
 
@@ -265,7 +265,6 @@ export async function saveProject(project: ProjectRecord): Promise<ProjectRecord
   const docKey = getSupabaseDocKey(cleanId);
 
   // 1. Authoritative: Upsert to Supabase PostgreSQL (projects table + page_content fallback)
-  let supabasePersisted = false;
   try {
     await supabaseAdmin
       .from('projects')
@@ -295,9 +294,7 @@ export async function saveProject(project: ProjectRecord): Promise<ProjectRecord
         updated_at: project.updatedAt,
       });
 
-    if (!error) {
-      supabasePersisted = true;
-    } else {
+    if (error) {
       console.warn('[PROJECT STORE] Supabase upsert error:', error.message);
     }
   } catch (err) {

@@ -6,8 +6,8 @@ import { useEffect, Suspense } from 'react';
 
 declare global {
   interface Window {
-    dataLayer: any[];
-    gtag: (...args: any[]) => void;
+    dataLayer: Record<string, unknown>[];
+    gtag: (...args: unknown[]) => void;
   }
 }
 
@@ -15,7 +15,7 @@ declare global {
  * Dispatch custom GA4 and Google Ads conversion events.
  * Safe to call anywhere in client code even if GA4 is not yet initialized or disabled.
  */
-export function trackGAEvent(eventName: string, eventParams: Record<string, any> = {}) {
+export function trackGAEvent(eventName: string, eventParams: Record<string, unknown> = {}) {
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
     try {
       window.gtag('event', eventName, eventParams);

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Edit2, Trash2, Star, Loader2, MessageSquare, X, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, Star, Loader2, X, Check } from 'lucide-react';
 import MediaUploadInput from './MediaUploadInput';
 import type { Testimonial } from '@/types';
 
@@ -36,13 +36,26 @@ export default function TestimonialsPanel() {
   });
 
   const loadTestimonials = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/testimonials');
       if (res.ok) {
         const data = await res.json();
+        interface RawTestimonialRow {
+          id: string;
+          name?: string;
+          author?: string;
+          role?: string;
+          company?: string;
+          quote?: string;
+          avatar?: string;
+          rating?: number;
+          featured?: boolean;
+          projectType?: string;
+          project_type?: string;
+          verified?: boolean;
+        }
         // Normalize fields if from Supabase
-        const list = (data.testimonials || []).map((t: any) => ({
+        const list: Testimonial[] = ((data.testimonials || []) as RawTestimonialRow[]).map((t) => ({
           id: t.id,
           author: t.name || t.author || 'Client',
           role: t.role || '',
@@ -50,7 +63,8 @@ export default function TestimonialsPanel() {
           quote: t.quote || '',
           avatar: t.avatar || '',
           rating: t.rating || 5,
-          featured: t.featured ?? true,
+          projectType: t.projectType || t.project_type || 'Client Engagement',
+          verified: t.verified ?? true,
         }));
         setTestimonials(list);
         setSource(data.source || 'supabase');
@@ -63,7 +77,9 @@ export default function TestimonialsPanel() {
   };
 
   useEffect(() => {
-    loadTestimonials();
+    queueMicrotask(() => {
+      void loadTestimonials();
+    });
   }, []);
 
   useEffect(() => {

@@ -6,6 +6,21 @@ import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
 import { supabaseAdmin } from '@/lib/supabaseServer';
 import type { InquiryRecord } from '@/lib/supabase';
 
+interface BackupInquiryPayload {
+  receivedAt?: string;
+  created_at?: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  company?: string | null;
+  service?: string;
+  budget?: string;
+  timeline?: string;
+  message: string;
+  status?: string;
+  notes?: string | null;
+}
+
 // Helper: Ensure user is authenticated
 async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -49,7 +64,7 @@ export async function GET() {
     if (!kvError && Array.isArray(kvData)) {
       for (const row of kvData) {
         if (row.data) {
-          const item = row.data as any;
+          const item = row.data as BackupInquiryPayload;
           fileLeads.push({
             id: row.id,
             created_at: item.receivedAt || item.created_at || row.updated_at || new Date().toISOString(),

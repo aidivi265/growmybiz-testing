@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Save, Check, Loader2, Globe, Search, Share2, Sparkles, Plus, RefreshCw, ExternalLink } from 'lucide-react';
+import { Save, Check, Loader2, Globe, Search, Share2, Sparkles, RefreshCw, ExternalLink } from 'lucide-react';
 import MediaUploadInput from './MediaUploadInput';
 
 interface SeoRouteRecord {
@@ -42,7 +42,6 @@ export default function SeoPanel() {
   };
 
   const loadSeoData = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/seo');
       if (res.ok) {
@@ -58,12 +57,17 @@ export default function SeoPanel() {
   };
 
   useEffect(() => {
-    loadSeoData();
+    queueMicrotask(() => {
+      void loadSeoData();
+    });
   }, []);
 
   const currentRoute = routes[selectedRouteIndex] || routes[0];
 
-  const handleFieldChange = (field: keyof SeoRouteRecord, value: any) => {
+  const handleFieldChange = <K extends keyof SeoRouteRecord>(
+    field: K,
+    value: SeoRouteRecord[K]
+  ) => {
     const updated = [...routes];
     updated[selectedRouteIndex] = { ...updated[selectedRouteIndex], [field]: value };
     setRoutes(updated);
@@ -366,6 +370,7 @@ export default function SeoPanel() {
                 <div className="rounded-xl overflow-hidden border border-white/10 bg-black/60 max-w-md">
                   <div className="h-36 bg-gradient-to-br from-neutral-800 to-neutral-900 relative overflow-hidden flex items-center justify-center">
                     {currentRoute.og_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- dynamic OG image URL
                       <img
                         src={currentRoute.og_image}
                         alt="OG Preview"

@@ -58,7 +58,6 @@ export default function PortfolioPanel() {
   const [form, setForm] = useState<PortfolioFormState>(DEFAULT_FORM);
 
   const loadProjects = async () => {
-    setLoading(true);
     try {
       const res = await fetch('/api/admin/portfolio');
       if (res.ok) {
@@ -74,7 +73,9 @@ export default function PortfolioPanel() {
   };
 
   useEffect(() => {
-    loadProjects();
+    queueMicrotask(() => {
+      void loadProjects();
+    });
   }, []);
 
   const openCreateModal = () => {
@@ -92,10 +93,16 @@ export default function PortfolioPanel() {
     setEditingId(p.id);
     setFormError(null);
     setShowCustomUpload(false);
-    const metricsArr = Array.isArray(p.metrics) ? p.metrics : [];
-    const ind = p.industry || metricsArr.find((m: any) => m.label === '_industry')?.value || '';
-    const sSlug = p.serviceSlug || metricsArr.find((m: any) => m.label === '_serviceSlug')?.value || 'web-app-development';
-    const liveUrl = p.liveUrl || (p as any).live_url || metricsArr.find((m: any) => m.label === '_liveUrl')?.value || '';
+    type PortfolioWithRaw = PortfolioItem & {
+      live_url?: string;
+      is_concept?: boolean;
+      is_featured?: boolean;
+    };
+    const raw = p as PortfolioWithRaw;
+    const metricsArr: Array<{ label: string; value: string }> = Array.isArray(p.metrics) ? p.metrics : [];
+    const ind = p.industry || metricsArr.find((m) => m.label === '_industry')?.value || '';
+    const sSlug = p.serviceSlug || metricsArr.find((m) => m.label === '_serviceSlug')?.value || 'web-app-development';
+    const liveUrl = p.liveUrl || raw.live_url || metricsArr.find((m) => m.label === '_liveUrl')?.value || '';
 
     setForm({
       id: p.id,
@@ -112,8 +119,8 @@ export default function PortfolioPanel() {
       solution: p.solution || p.approach || '',
       outcome: p.outcome || '',
       technologies_str: Array.isArray(p.technologies) ? p.technologies.join(', ') : '',
-      is_concept: (p as any).is_concept ?? p.isConcept ?? false,
-      is_featured: (p as any).is_featured ?? p.featured ?? true,
+      is_concept: raw.is_concept ?? p.isConcept ?? false,
+      is_featured: raw.is_featured ?? p.featured ?? true,
     });
     setIsModalOpen(true);
   };
@@ -227,8 +234,8 @@ export default function PortfolioPanel() {
       setSuccessToast(editingId ? 'Project updated successfully!' : 'Project published to portfolio successfully!');
       setTimeout(() => setSuccessToast(null), 4000);
       await loadProjects();
-    } catch (err: any) {
-      setFormError(err?.message || 'Error connecting to server. Please try again.');
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : 'Error connecting to server. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -373,10 +380,12 @@ export default function PortfolioPanel() {
             </thead>
             <tbody className="divide-y divide-white/[0.03]">
               {projects.map((p, idx) => {
-                const metricsArr = Array.isArray(p.metrics) ? p.metrics : [];
-                const ind = p.industry || metricsArr.find((m: any) => m.label === '_industry')?.value;
-                const liveUrl = p.liveUrl || (p as any).live_url || metricsArr.find((m: any) => m.label === '_liveUrl')?.value;
-                const isConcept = (p as any).is_concept ?? p.isConcept ?? false;
+                type PortfolioRowWithRaw = PortfolioItem & { live_url?: string; is_concept?: boolean };
+                const raw = p as PortfolioRowWithRaw;
+                const metricsArr: Array<{ label: string; value: string }> = Array.isArray(p.metrics) ? p.metrics : [];
+                const ind = p.industry || metricsArr.find((m) => m.label === '_industry')?.value;
+                const liveUrl = p.liveUrl || raw.live_url || metricsArr.find((m) => m.label === '_liveUrl')?.value;
+                const isConcept = raw.is_concept ?? p.isConcept ?? false;
 
                 return (
                   <tr key={p.id || p.slug} className="hover:bg-white/[0.02] text-white/80">
@@ -704,6 +713,7 @@ export default function PortfolioPanel() {
                       )}
                     </div>
                     <div className="relative w-full h-36 rounded-lg overflow-hidden border border-white/10 bg-[#0d1117] flex items-center justify-center">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- dynamic project thumbnail URL */}
                       <img
                         src={form.thumbnail}
                         alt="Project Preview"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Code2,
@@ -41,7 +41,6 @@ import {
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
-  ArrowRight,
   RotateCcw,
   Copy,
   Check,
@@ -50,14 +49,7 @@ import {
   Loader2,
   ExternalLink,
 } from 'lucide-react';
-import type {
-  EstimatorConfig,
-  EstimatorPlatform,
-  EstimatorServiceCategory,
-  EstimatorDesignTier,
-  EstimatorFeature,
-  EstimatorTimeline,
-} from '@/data/estimatorConfig';
+import type { EstimatorConfig } from '@/data/estimatorConfig';
 import PhoneInput from '@/components/ui/PhoneInput';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { ScheduleCallModal } from '@/components/ScheduleCallModal';
@@ -138,19 +130,23 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get('category');
       const platParam = params.get('platform');
-      if (catParam) {
-        const found = config.categories.find(
-          (c) => c.id === catParam || c.slug === catParam
-        );
-        if (found) {
-          setSelectedCategoryId(found.id);
-          if (found.platforms && found.platforms.length > 0) {
-            setSelectedPlatformId(found.platforms[0].id);
+      if (catParam || platParam) {
+        queueMicrotask(() => {
+          if (catParam) {
+            const found = config.categories.find(
+              (c) => c.id === catParam || c.slug === catParam
+            );
+            if (found) {
+              setSelectedCategoryId(found.id);
+              if (found.platforms && found.platforms.length > 0) {
+                setSelectedPlatformId(found.platforms[0].id);
+              }
+            }
           }
-        }
-      }
-      if (platParam) {
-        setSelectedPlatformId(platParam);
+          if (platParam) {
+            setSelectedPlatformId(platParam);
+          }
+        });
       }
     }
   }, [config.categories]);
@@ -167,7 +163,10 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
   const [formError, setFormError] = useState('');
 
   // ── 3. Post-Submission Success State ──
-  const [quoteSuccess, setQuoteSuccess] = useState<any>(null);
+  const [quoteSuccess, setQuoteSuccess] = useState<{
+    quoteId: string;
+    whatsappUrl: string;
+  } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
 
@@ -305,9 +304,13 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
         value: estimatedMin,
         currency,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Estimate submission error:', err);
-      setFormError(err.message || 'Something went wrong. Please try again or message us on WhatsApp.');
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again or message us on WhatsApp.'
+      );
     } finally {
       setFormSubmitting(false);
       setTurnstileResetKey((k) => k + 1);

@@ -102,8 +102,8 @@ export const portfolioItems: PortfolioItem[] = [
     industry: 'Beauty, Salon & Personal Care',
     year: 2025,
     liveUrl: 'https://divi-projects.github.io/Saloon-demo/',
-    thumbnail: 'https://s0.wp.com/mshots/v1/https%3A%2F%2Fdivi-projects.github.io%2FSaloon-demo%2F%3Futm_source%3Dchatgpt.com?w=1280&h=800',
-    images: ['https://s0.wp.com/mshots/v1/https%3A%2F%2Fdivi-projects.github.io%2FSaloon-demo%2F%3Futm_source%3Dchatgpt.com?w=1280&h=800'],
+    thumbnail: 'https://s0.wp.com/mshots/v1/https%3A%2F%2Fdivi-projects.github.io%2FSaloon-demo%2F?w=1280&h=800',
+    images: ['https://s0.wp.com/mshots/v1/https%3A%2F%2Fdivi-projects.github.io%2FSaloon-demo%2F?w=1280&h=800'],
     challenge:
       'Clients struggled to find service pricing and package details, resulting in phone support bottlenecks and lost weekend bookings.',
     approach:

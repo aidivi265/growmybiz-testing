@@ -86,10 +86,10 @@ export async function POST(request: Request) {
       message: 'Live calendar booking configuration updated and published successfully.',
       config: data.data,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[Admin Booking Error]:', err);
     return NextResponse.json(
-      { error: err?.message || 'Failed to update booking configuration.' },
+      { error: err instanceof Error ? err.message : 'Failed to update booking configuration.' },
       { status: 500 }
     );
   }

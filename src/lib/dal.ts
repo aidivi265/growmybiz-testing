@@ -84,6 +84,37 @@ export async function fetchServiceBySlug(slug: string): Promise<Service | null> 
 }
 
 // ── 2. Portfolio Projects ────────────────────────────────────────────────────
+interface RawPortfolioMetric {
+  label?: string;
+  value?: string;
+}
+
+interface RawPortfolioRecord {
+  industry?: string;
+  serviceSlug?: string;
+  live_url?: string;
+  liveUrl?: string;
+  metrics?: unknown;
+}
+
+function extractPortfolioMeta(row: RawPortfolioRecord) {
+  const rawMetrics: RawPortfolioMetric[] = Array.isArray(row.metrics)
+    ? (row.metrics as RawPortfolioMetric[])
+    : [];
+  const industry = row.industry || rawMetrics.find((m) => m?.label === '_industry')?.value;
+  const serviceSlug = row.serviceSlug || rawMetrics.find((m) => m?.label === '_serviceSlug')?.value;
+  const liveUrl =
+    row.live_url || row.liveUrl || rawMetrics.find((m) => m?.label === '_liveUrl')?.value || '';
+  const cleanMetrics = rawMetrics
+    .filter((m) => !m?.label?.startsWith('_'))
+    .map((m) => ({
+      label: m?.label ?? '',
+      value: m?.value ?? '',
+    }));
+
+  return { industry, serviceSlug, liveUrl, cleanMetrics };
+}
+
 export async function fetchPortfolio(): Promise<PortfolioItem[]> {
   try {
     const { data, error } = await supabaseAdmin
@@ -94,11 +125,7 @@ export async function fetchPortfolio(): Promise<PortfolioItem[]> {
 
     if (!error && Array.isArray(data)) {
       return data.map((p) => {
-        const rawMetrics = Array.isArray(p.metrics) ? p.metrics : [];
-        const industry = (p as any).industry || rawMetrics.find((m: any) => m.label === '_industry')?.value;
-        const serviceSlug = (p as any).serviceSlug || rawMetrics.find((m: any) => m.label === '_serviceSlug')?.value;
-        const liveUrl = (p as any).live_url || (p as any).liveUrl || rawMetrics.find((m: any) => m.label === '_liveUrl')?.value || '';
-        const cleanMetrics = rawMetrics.filter((m: any) => !m.label?.startsWith('_'));
+        const { industry, serviceSlug, liveUrl, cleanMetrics } = extractPortfolioMeta(p);
 
         return {
           id: p.id,
@@ -145,11 +172,7 @@ export async function fetchPortfolioBySlug(slug: string): Promise<PortfolioItem 
       .maybeSingle();
 
     if (!error && data) {
-      const rawMetrics = Array.isArray(data.metrics) ? data.metrics : [];
-      const industry = (data as any).industry || rawMetrics.find((m: any) => m.label === '_industry')?.value;
-      const serviceSlug = (data as any).serviceSlug || rawMetrics.find((m: any) => m.label === '_serviceSlug')?.value;
-      const liveUrl = (data as any).live_url || (data as any).liveUrl || rawMetrics.find((m: any) => m.label === '_liveUrl')?.value || '';
-      const cleanMetrics = rawMetrics.filter((m: any) => !m.label?.startsWith('_'));
+      const { industry, serviceSlug, liveUrl, cleanMetrics } = extractPortfolioMeta(data);
 
       return {
         id: data.id,
@@ -489,7 +512,7 @@ export async function fetchOrbitConfig(): Promise<OrbitConfig> {
       .eq('id', 'orbit_config')
       .maybeSingle();
 
-    if (!error && data?.data && Array.isArray((data.data as any)?.nodes)) {
+    if (!error && data?.data && Array.isArray((data.data as { nodes?: unknown }).nodes)) {
       return data.data as OrbitConfig;
     }
   } catch (err) {
@@ -539,7 +562,7 @@ export async function fetchEstimatorConfig(): Promise<EstimatorConfig> {
       .eq('id', 'estimator_config')
       .maybeSingle();
 
-    if (!error && data?.data && Array.isArray((data.data as any)?.categories)) {
+    if (!error && data?.data && Array.isArray((data.data as { categories?: unknown }).categories)) {
       return data.data as EstimatorConfig;
     }
   } catch (err) {
@@ -562,8 +585,8 @@ export async function fetchBeforeAfterShowcases(): Promise<BeforeAfterShowcase[]
       .eq('id', 'before_after_showcase')
       .maybeSingle();
 
-    if (!error && data?.data && Array.isArray((data.data as any)?.items)) {
-      return (data.data as any).items as BeforeAfterShowcase[];
+    if (!error && data?.data && Array.isArray((data.data as { items?: unknown }).items)) {
+      return (data.data as { items: BeforeAfterShowcase[] }).items;
     }
   } catch (err) {
     console.warn('[DAL Notice] Before & After showcase fetch fallback:', err);
@@ -585,7 +608,7 @@ export async function fetchBookingConfig(): Promise<BookingConfig> {
       .eq('id', 'booking_config')
       .maybeSingle();
 
-    if (!error && data?.data && typeof data.data === 'object' && 'provider' in (data.data as any)) {
+    if (!error && data?.data && typeof data.data === 'object' && 'provider' in (data.data as Record<string, unknown>)) {
       return {
         ...defaultBookingConfig,
         ...(data.data as BookingConfig),
@@ -611,7 +634,7 @@ export async function fetchCurrencyConfig(): Promise<CurrencyConfig> {
       .eq('id', 'currency_config')
       .maybeSingle();
 
-    if (!error && data?.data && typeof data.data === 'object' && 'rates' in (data.data as any)) {
+    if (!error && data?.data && typeof data.data === 'object' && 'rates' in (data.data as Record<string, unknown>)) {
       return {
         ...defaultCurrencyConfig,
         ...(data.data as CurrencyConfig),

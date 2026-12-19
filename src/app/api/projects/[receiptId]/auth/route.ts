@@ -116,7 +116,7 @@ export async function POST(
     }
 
     return NextResponse.json({ error: 'Invalid authentication action specified.' }, { status: 400 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[PROJECT AUTH ROUTE ERROR]', err);
     return NextResponse.json({ error: 'Server error processing authentication.' }, { status: 500 });
   }
