@@ -756,7 +756,7 @@ VALUES (
     'Growmybiz24',
     'Digital Solutions for a Bigger Tomorrow',
     'Full-service digital agency — web, design, marketing, content and AI services for businesses that want to grow.',
-    'hello@growmybiz24.com',
+    'growmybiz24@gmail.com',
     '+91 72908 84480',
     'New Delhi, India (Global Delivery)',
     '+91 72908 84480',

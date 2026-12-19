@@ -646,6 +646,7 @@ export async function requestProjectOtp(
         body: JSON.stringify({
           from: fromEmail,
           to: [cleanEmail],
+          reply_to: cleanHeaderString(process.env.NOTIFICATION_EMAIL) || 'growmybiz24@gmail.com',
           subject: `Your Growmybiz24 Portal Code (${project.receiptId})`,
           html: htmlOtpEmail,
         }),

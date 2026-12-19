@@ -94,7 +94,7 @@ export default function DocumentModal({
                 Digital Engineering, Next.js Architecture & Cloud Automation
               </div>
               <div className="text-[11px] text-[#6B7E95] mt-1">
-                Website: growmybiz24.com | Email: hello@growmybiz24.com | Operations: New Delhi / NCR, India
+                Website: growmybiz24.com | Email: growmybiz24@gmail.com | Operations: New Delhi / NCR, India
               </div>
             </div>
 
@@ -422,7 +422,7 @@ export default function DocumentModal({
                 <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4]">
                   <div className="font-bold text-[#0F1C31]">Primary Account Lead</div>
                   <div className="text-[#6B7E95] mt-0.5">Divyansh Gupta</div>
-                  <div className="text-[11px] text-[#477BDB] mt-1">hello@growmybiz24.com</div>
+                  <div className="text-[11px] text-[#477BDB] mt-1">growmybiz24@gmail.com</div>
                 </div>
                 <div className="p-3.5 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4]">
                   <div className="font-bold text-[#0F1C31]">Technical Architecture</div>
