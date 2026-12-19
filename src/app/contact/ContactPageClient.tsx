@@ -85,6 +85,11 @@ export default function ContactPageClient({
       return;
     }
 
+    if (process.env.NODE_ENV === 'production' && !turnstileToken) {
+      setServerError('Please wait for Cloudflare security verification to finish, or click Retry below.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {

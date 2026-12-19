@@ -32,17 +32,14 @@ function getExpectedHostnames(): Set<string> {
     return new Set(configured);
   }
 
-  const defaults = [
-    'growmybiz24.com',
-    'www.growmybiz24.com',
-    'growmybizz.vercel.app',
-    'growmybiz24-divyanshguptatechin.vercel.app',
-  ];
-  if (process.env.VERCEL_URL) {
-    defaults.push(process.env.VERCEL_URL.trim().toLowerCase());
-  }
-  if (process.env.VERCEL_BRANCH_URL) {
-    defaults.push(process.env.VERCEL_BRANCH_URL.trim().toLowerCase());
+  const defaults = ['growmybiz24.com'];
+  if (process.env.VERCEL_ENV !== 'production') {
+    if (process.env.VERCEL_URL) {
+      defaults.push(process.env.VERCEL_URL.trim().toLowerCase());
+    }
+    if (process.env.VERCEL_BRANCH_URL) {
+      defaults.push(process.env.VERCEL_BRANCH_URL.trim().toLowerCase());
+    }
   }
   if (process.env.NODE_ENV !== 'production') {
     defaults.push('localhost', '127.0.0.1');

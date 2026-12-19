@@ -5,9 +5,9 @@ const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com https://challenges.cloudflare.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.wp.com https://s0.wp.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://*.growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.googletagmanager.com https://www.google-analytics.com;
+  img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.wp.com https://s0.wp.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://*.growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google.com;
   font-src 'self' https://fonts.gstatic.com data:;
-  connect-src 'self' ws: wss: http://localhost:* https://localhost:* https://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com;
+  connect-src 'self' ws: wss: http://localhost:* https://localhost:* https://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://region1.google-analytics.com https://www.google.com https://*.google.com https://challenges.cloudflare.com;
   frame-src 'self' https://www.figma.com https://challenges.cloudflare.com;
   frame-ancestors 'none';
   base-uri 'self';
@@ -80,12 +80,24 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
   },
 
-  // Canonical Domain Redirects (Consolidate www traffic to apex domain)
+  // Canonical Domain Redirects (Consolidate www & Vercel alias traffic to single Turnstile/apex domain)
   async redirects() {
     return [
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.growmybiz24.com' }],
+        destination: 'https://growmybiz24.com/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'growmybizz.vercel.app' }],
+        destination: 'https://growmybiz24.com/:path*',
+        permanent: true,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'growmybiz24-divyanshguptatechin.vercel.app' }],
         destination: 'https://growmybiz24.com/:path*',
         permanent: true,
       },

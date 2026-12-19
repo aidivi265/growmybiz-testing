@@ -54,7 +54,8 @@ export default function TurnstileWidget({
   const onVerifyRef = useRef(onVerify);
   const onExpireRef = useRef(onExpire);
   const onErrorRef = useRef(onError);
-  const [scriptLoaded, setScriptLoaded] = useState(() => typeof window !== 'undefined' && Boolean((window as unknown as { turnstile?: unknown }).turnstile));
+  const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [verifyStatus, setVerifyStatus] = useState<'loading' | 'verified' | 'expired' | 'error'>('loading');
 
   useEffect(() => {
     onVerifyRef.current = onVerify;
@@ -64,11 +65,12 @@ export default function TurnstileWidget({
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || DEFAULT_SITE_KEY;
 
-  // 1. Dynamically load Turnstile explicit script once
+  // 1. Dynamically load Turnstile explicit script once (supports initial SSR & SPA navigation)
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     if (window.turnstile) {
+      queueMicrotask(() => setScriptLoaded(true));
       return;
     }
 
@@ -92,9 +94,11 @@ export default function TurnstileWidget({
     };
     script.onerror = (e) => {
       console.warn('[TURNSTILE] Failed to load Cloudflare Turnstile script:', e);
+      setVerifyStatus('error');
       onErrorRef.current?.(e);
       // In case of blocker or offline, simulate pass token in dev
       if (process.env.NODE_ENV !== 'production') {
+        setVerifyStatus('verified');
         onVerifyRef.current('dev_simulated_turnstile_pass_token');
       }
     };
@@ -104,6 +108,8 @@ export default function TurnstileWidget({
   // 2. Render widget when container and script are ready
   useEffect(() => {
     if (!scriptLoaded || !containerRef.current || !window.turnstile) return;
+
+    queueMicrotask(() => setVerifyStatus('loading'));
 
     try {
       // Clear previous widget if exists
@@ -118,19 +124,23 @@ export default function TurnstileWidget({
         size,
         action,
         callback: (token: string) => {
+          setVerifyStatus('verified');
           onVerifyRef.current(token);
         },
         'expired-callback': () => {
+          setVerifyStatus('expired');
           onExpireRef.current?.();
         },
         'error-callback': (err) => {
           console.warn('[TURNSTILE] Challenge error:', err);
+          setVerifyStatus('error');
           onExpireRef.current?.();
           onErrorRef.current?.(err);
         },
       });
     } catch (err) {
       console.error('[TURNSTILE] Failed to render widget:', err);
+      queueMicrotask(() => setVerifyStatus('error'));
     }
 
     return () => {
@@ -148,6 +158,7 @@ export default function TurnstileWidget({
   // 3. Reset single-use token cleanly when caller increments resetKey
   useEffect(() => {
     if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
+      queueMicrotask(() => setVerifyStatus('loading'));
       try {
         window.turnstile.reset(widgetIdRef.current);
       } catch {
@@ -157,9 +168,54 @@ export default function TurnstileWidget({
     }
   }, [resetKey]);
 
+  const handleManualRetry = () => {
+    if (widgetIdRef.current && window.turnstile) {
+      setVerifyStatus('loading');
+      onExpireRef.current?.();
+      try {
+        window.turnstile.reset(widgetIdRef.current);
+      } catch {
+        setVerifyStatus('error');
+      }
+    }
+  };
+
+  const isDark = theme === 'dark';
+
   return (
     <div className={`turnstile-container my-3 ${className}`}>
       <div ref={containerRef} className="min-h-[65px] flex items-center" />
+      <div className="mt-1.5 flex items-center gap-2 text-[11px]">
+        {verifyStatus === 'verified' && (
+          <span className={isDark ? 'text-emerald-400 font-medium' : 'text-emerald-600 font-medium'}>
+            ✓ Human verification passed
+          </span>
+        )}
+        {verifyStatus === 'loading' && (
+          <span className={isDark ? 'text-slate-300' : 'text-[#6B7E95]'}>
+            Checking security via Cloudflare Turnstile...
+          </span>
+        )}
+        {verifyStatus === 'expired' && (
+          <span className={isDark ? 'text-amber-300' : 'text-amber-700'}>
+            Verification expired — click Retry to refresh.
+          </span>
+        )}
+        {verifyStatus === 'error' && (
+          <span className={isDark ? 'text-red-300' : 'text-red-600'}>
+            Security verification could not complete. Disable ad-blockers or click Retry.
+          </span>
+        )}
+        {(verifyStatus === 'expired' || verifyStatus === 'error') && (
+          <button
+            type="button"
+            onClick={handleManualRetry}
+            className="text-[#477BDB] font-semibold underline hover:no-underline cursor-pointer"
+          >
+            Retry
+          </button>
+        )}
+      </div>
     </div>
   );
 }
