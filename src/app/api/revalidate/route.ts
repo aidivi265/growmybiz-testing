@@ -1,11 +1,21 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
 import { revalidateContentCache, RevalidatableEntity } from '@/lib/revalidate';
 
-// Default revalidation secret fallback if env var is not set
-const DEFAULT_SECRET = process.env.REVALIDATION_SECRET || process.env.ADMIN_SECRET_KEY || 'growmybiz24_sync_revalidate_2025';
+function getConfiguredRevalidationSecret(): string {
+  return (process.env.REVALIDATION_SECRET || process.env.ADMIN_SECRET_KEY || '')
+    .replace(/[\uFEFF]/g, '')
+    .trim();
+}
+
+function timingSafeStringMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 async function isAuthorized(request: Request): Promise<boolean> {
   // 1. Check admin session cookie
@@ -16,10 +26,15 @@ async function isAuthorized(request: Request): Promise<boolean> {
       return true;
     }
   } catch {
-    // Ignore and proceed to token check
+    // Ignore and proceed to secret check
   }
 
-  // 2. Check header or query parameter secret
+  // 2. Fail closed unless REVALIDATION_SECRET (or ADMIN_SECRET_KEY) is explicitly set
+  const expectedSecret = getConfiguredRevalidationSecret();
+  if (!expectedSecret) {
+    return false;
+  }
+
   const url = new URL(request.url);
   const querySecret = url.searchParams.get('secret');
   const authHeader = request.headers.get('authorization');
@@ -30,11 +45,7 @@ async function isAuthorized(request: Request): Promise<boolean> {
     customSecret ||
     (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null);
 
-  if (
-    providedSecret &&
-    (providedSecret === DEFAULT_SECRET ||
-      (process.env.SUPABASE_SERVICE_ROLE_KEY && providedSecret === process.env.SUPABASE_SERVICE_ROLE_KEY))
-  ) {
+  if (providedSecret && timingSafeStringMatch(providedSecret.trim(), expectedSecret)) {
     return true;
   }
 

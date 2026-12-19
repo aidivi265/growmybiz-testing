@@ -133,6 +133,7 @@ export default function StartProjectWizardClient() {
   const [submittedToken, setSubmittedToken] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const toggleFeature = (feature: string) => {
     setFeatureWishlist((prev) =>
@@ -222,6 +223,7 @@ export default function StartProjectWizardClient() {
     } catch {
       setError('Connection error. Please check your internet and try again.');
     } finally {
+      setTurnstileResetKey((k) => k + 1);
       setSubmitting(false);
     }
   };
@@ -578,7 +580,7 @@ export default function StartProjectWizardClient() {
                       <label className="block text-xs font-semibold text-[#0F1C31]">
                         Target Investment Budget Range
                       </label>
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[11px] font-bold text-[#2563EB]">???? INR (?)</span>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[11px] font-bold text-[#2563EB]">🇮🇳 INR (₹)</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {activeBudgetRanges.map((b) => {
@@ -648,7 +650,7 @@ export default function StartProjectWizardClient() {
                         <div className="text-[10px] text-white/60 mt-0.5">Final Handover</div>
                       </div>
                     </div>
-                    <p className="text-[11px] text-white/50 mt-2.5 text-center">
+                    <p className="text-[11px] text-slate-300 mt-2.5 text-center">
                       Official tax invoice & verified payment slip are issued only upon confirmed payment.
                     </p>
                   </div>
@@ -739,6 +741,7 @@ export default function StartProjectWizardClient() {
                   {/* Cloudflare Turnstile Bot Protection */}
                   <TurnstileWidget
                     action="start_project_wizard"
+                    resetKey={turnstileResetKey}
                     onVerify={(token) => setTurnstileToken(token)}
                     onExpire={() => setTurnstileToken('')}
                   />
@@ -809,7 +812,7 @@ export default function StartProjectWizardClient() {
 
             {/* Receipt Number Badge */}
             <div className="p-5 rounded-2xl bg-[#0F1C31] text-white max-w-md mx-auto mb-8 shadow-inner">
-              <div className="text-[11px] font-semibold text-white/50 uppercase tracking-widest">
+              <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-widest">
                 Official Tracking Receipt Number
               </div>
               <div className="text-2xl sm:text-3xl font-mono font-black text-[#477BDB] mt-1 select-all">

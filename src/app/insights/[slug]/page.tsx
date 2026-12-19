@@ -197,7 +197,7 @@ export default async function BlogPostPage({ params }: Props) {
             >
               {post.title}
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-4 max-w-2xl">{post.excerpt}</p>
+            <p className="text-slate-300 text-base leading-relaxed mt-4 max-w-2xl">{post.excerpt}</p>
           </div>
         </div>
       </div>
@@ -303,7 +303,7 @@ export default async function BlogPostPage({ params }: Props) {
                 >
                   Ready to apply this?
                 </p>
-                <p className="text-white/45 text-xs mb-4 leading-relaxed">
+                <p className="text-slate-300 text-xs mb-4 leading-relaxed">
                   Talk to us about how we can help your business specifically.
                 </p>
                 <Link href="/contact" className="btn btn-primary btn-sm w-full">

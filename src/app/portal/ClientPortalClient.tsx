@@ -88,15 +88,13 @@ export default function ClientPortalClient() {
     }
   }, [token, initialReceipt]);
 
-  const fetchProject = async (receiptId: string, customToken?: string, customEmail?: string) => {
+  const fetchProject = async (receiptId: string, customToken?: string) => {
     if (!receiptId.trim()) return;
     setLoading(true);
     setError(null);
     try {
       const activeToken = customToken !== undefined ? customToken : token;
-      let url = `/api/projects/${encodeURIComponent(receiptId.trim())}?`;
-      if (activeToken) url += `token=${encodeURIComponent(activeToken)}&`;
-      if (customEmail) url += `email=${encodeURIComponent(customEmail)}&`;
+      const url = `/api/projects/${encodeURIComponent(receiptId.trim())}`;
 
       const res = await fetch(url, {
         headers: activeToken ? { 'x-client-token': activeToken } : {},
@@ -157,7 +155,7 @@ export default function ClientPortalClient() {
         setAuthError(data.error || 'Failed to request verification code.');
       } else {
         setOtpSent(true);
-        setAuthSuccessMsg('A 6-digit verification code has been sent to your email.');
+        setAuthSuccessMsg(data.message || 'A 6-digit verification code has been sent to your email.');
         if (data.whatsappVerifyUrl) {
           setWhatsappFallbackUrl(data.whatsappVerifyUrl);
         }
@@ -246,7 +244,6 @@ export default function ClientPortalClient() {
         body: JSON.stringify({
           milestoneNumber,
           token,
-          email: project.clientEmail,
           transactionRef: `TXN-DEMO-SIM-${Date.now().toString().slice(-6)}`,
         }),
       });
@@ -286,7 +283,6 @@ export default function ClientPortalClient() {
           signedAt: new Date().toISOString(),
           signedBy: signatureName.trim(),
           token,
-          clientEmail: project.clientEmail,
         }),
       });
       const data = await res.json();
@@ -311,19 +307,25 @@ export default function ClientPortalClient() {
     try {
       const res = await fetch(`/api/projects/${encodeURIComponent(project.receiptId)}/feedback`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'x-client-token': token } : {}),
+        },
         body: JSON.stringify({
           rating: feedbackRating,
           bestAspect: feedbackAspect || 'Engineering speed and transparent milestones',
           suggestions: feedbackComments,
           allowTestimonial,
           interestedInRetainer: true,
+          token,
         }),
       });
       const data = await res.json();
       if (res.ok && data.project) {
         setProject(data.project);
         setFeedbackSubmitted(true);
+      } else {
+        alert(data.error || 'Failed to submit feedback.');
       }
     } catch {
       alert('Error submitting feedback.');
@@ -653,7 +655,7 @@ export default function ClientPortalClient() {
                       ? 'bg-emerald-500/20 border-emerald-400 text-white'
                       : m1?.status === 'unlocked'
                       ? 'bg-[#477BDB]/20 border-[#477BDB] text-white'
-                      : 'bg-white/5 border-white/10 text-white/50'
+                      : 'bg-white/5 border-white/10 text-slate-300'
                   }`}>
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span>Milestone 1: Kickoff (50%)</span>
@@ -679,7 +681,7 @@ export default function ClientPortalClient() {
                       ? 'bg-emerald-500/20 border-emerald-400 text-white'
                       : m2?.status === 'unlocked'
                       ? 'bg-amber-500/20 border-amber-400 text-white'
-                      : 'bg-white/5 border-white/10 text-white/50'
+                      : 'bg-white/5 border-white/10 text-slate-300'
                   }`}>
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span>Milestone 2: Design (30%)</span>
@@ -690,7 +692,7 @@ export default function ClientPortalClient() {
                       ) : m2?.status === 'unlocked' ? (
                         <span className="text-amber-300 text-[11px]">UNLOCKED</span>
                       ) : (
-                        <span className="flex items-center gap-1 text-[11px] text-white/40">
+                        <span className="flex items-center gap-1 text-[11px] text-slate-300">
                           <Lock size={12} /> LOCKED
                         </span>
                       )}
@@ -709,7 +711,7 @@ export default function ClientPortalClient() {
                       ? 'bg-emerald-500/20 border-emerald-400 text-white'
                       : m3?.status === 'unlocked'
                       ? 'bg-purple-500/20 border-purple-400 text-white'
-                      : 'bg-white/5 border-white/10 text-white/50'
+                      : 'bg-white/5 border-white/10 text-slate-300'
                   }`}>
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span>Milestone 3: Handover (20%)</span>
@@ -720,7 +722,7 @@ export default function ClientPortalClient() {
                       ) : m3?.status === 'unlocked' ? (
                         <span className="text-purple-300 text-[11px]">UNLOCKED</span>
                       ) : (
-                        <span className="flex items-center gap-1 text-[11px] text-white/40">
+                        <span className="flex items-center gap-1 text-[11px] text-slate-300">
                           <Lock size={12} /> LOCKED
                         </span>
                       )}

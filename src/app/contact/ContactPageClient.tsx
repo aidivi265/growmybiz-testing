@@ -37,6 +37,7 @@ export default function ContactPageClient({
   const [form, setForm] = useState<EnquiryFormData>(INITIAL);
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [errors, setErrors] = useState<Partial<EnquiryFormData>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -122,6 +123,7 @@ export default function ContactPageClient({
       setServerError(`Unable to connect to the server. Please try again or email us directly at ${config.email}.`);
     } finally {
       setSubmitting(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   };
 
@@ -157,7 +159,7 @@ export default function ContactPageClient({
             >
               Start a project.
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-3 max-w-lg">
+            <p className="text-slate-300 text-base leading-relaxed mt-3 max-w-lg">
               Tell us what you are trying to achieve. We will respond with a clear view on scope, timing and cost — no ambiguity.
             </p>
           </div>
@@ -165,7 +167,8 @@ export default function ContactPageClient({
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+      <div className="bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16">
           {/* Form */}
           <div className="lg:col-span-2">
@@ -332,6 +335,7 @@ export default function ContactPageClient({
                 {/* Cloudflare Turnstile Bot Protection */}
                 <TurnstileWidget
                   action="contact_page"
+                  resetKey={turnstileResetKey}
                   onVerify={(token) => setTurnstileToken(token)}
                   onExpire={() => setTurnstileToken('')}
                 />
@@ -404,6 +408,7 @@ export default function ContactPageClient({
               </p>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </>

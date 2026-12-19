@@ -366,7 +366,7 @@ export default async function ServicePage({ params }: Props) {
                 Calculate your investment for {service.title.toLowerCase()}
               </h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Select your deliverables, design fidelity, and required delivery pace to receive a transparent scope breakdown with transparent INR (?) pricing.
+                Select your deliverables, design fidelity, and required delivery pace to receive a transparent scope breakdown with transparent INR (₹) pricing.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -426,7 +426,7 @@ export default async function ServicePage({ params }: Props) {
             >
               Ready to talk about {service.title.toLowerCase()}?
             </h2>
-            <p className="text-white/50 text-sm">
+            <p className="text-slate-300 text-sm">
               Tell us your goals and we will propose a clear scope with no ambiguity.
             </p>
           </div>

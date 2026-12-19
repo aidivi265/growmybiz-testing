@@ -3,6 +3,12 @@ import { supabaseAdmin } from '@/lib/supabaseServer';
 import { sanitizeString, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { sendLeadNotificationEmail } from '@/lib/email';
+import {
+  assertSafePublicUrl,
+  fetchPublicUrlSafely,
+  InvalidTargetUrlError,
+} from '@/lib/ssrf';
 
 export interface AuditIssue {
   type: 'critical' | 'warning' | 'good';
@@ -90,7 +96,9 @@ export async function POST(request: Request) {
 
     // 3. Bot Protection via Cloudflare Turnstile
     const clientToken = turnstileToken || request.headers.get('cf-turnstile-response');
-    const botCheck = await verifyTurnstileToken(clientToken, ip);
+    const botCheck = await verifyTurnstileToken(clientToken, ip, {
+      allowedActions: ['website_audit'],
+    });
     if (!botCheck.success) {
       return NextResponse.json(
         { error: botCheck.error || 'Security verification failed. Please verify the security check.' },
@@ -109,10 +117,22 @@ export async function POST(request: Request) {
 
     const cleanName = sanitizeString(name, 100) || 'Website Owner';
     const cleanPhone = sanitizePhone(phone);
-    const targetUrl = normalizeUrl(url);
+    let targetUrl = normalizeUrl(url);
+
+    // 4. Strict SSRF validation before making any outbound HTTP request
+    try {
+      const validated = await assertSafePublicUrl(targetUrl);
+      targetUrl = validated.toString();
+    } catch (urlErr) {
+      if (urlErr instanceof InvalidTargetUrlError) {
+        return NextResponse.json({ error: urlErr.message }, { status: 400 });
+      }
+      throw urlErr;
+    }
+
     const domain = extractDomain(targetUrl);
 
-    // 4. Run High-Speed Diagnostic Scanner
+    // 5. Run High-Speed Diagnostic Scanner
     const issues: AuditIssue[] = [];
     let speedScore = 70;
     let seoScore = 70;
@@ -137,29 +157,28 @@ export async function POST(request: Request) {
     let hasHsts = false;
 
     try {
-      const fetchStart = Date.now();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000); // 12 second ceiling
+      const { response, finalUrl, html: rawHtml, ttfbMs: measuredTtfb } =
+        await fetchPublicUrlSafely(targetUrl, {
+          timeoutMs: 12000,
+          maxRedirects: 4,
+          maxBytes: 2 * 1024 * 1024,
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 (Growmybiz24 Performance Bot)',
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            'Accept-Encoding': 'gzip, deflate, br',
+          },
+        });
 
-      const response = await fetch(targetUrl, {
-        signal: controller.signal,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 (Growmybiz24 Performance Bot)',
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Encoding': 'gzip, deflate, br',
-        },
-      });
-
-      clearTimeout(timeoutId);
-      ttfbMs = Date.now() - fetchStart;
+      targetUrl = finalUrl;
+      hasHttps = finalUrl.startsWith('https://');
+      ttfbMs = measuredTtfb;
 
       const headers = response.headers;
       const contentEncoding = headers.get('content-encoding');
       hasCompression = !!(contentEncoding && (contentEncoding.includes('gzip') || contentEncoding.includes('br')));
       hasHsts = !!headers.get('strict-transport-security');
 
-      const rawHtml = await response.text();
       htmlSizeKb = Math.round((rawHtml.length / 1024) * 10) / 10;
 
       // HTML DOM Parsing
@@ -408,6 +427,9 @@ export async function POST(request: Request) {
       }
       securityScore = Math.max(25, Math.min(100, secPoints));
     } catch (scanErr: any) {
+      if (scanErr instanceof InvalidTargetUrlError) {
+        return NextResponse.json({ error: scanErr.message }, { status: 400 });
+      }
       console.warn('[Audit Scanner Notice] Direct fetch fallback due to:', scanErr.message);
       // Resilient fallback values
       ttfbMs = 1200;
@@ -558,6 +580,20 @@ export async function POST(request: Request) {
     );
 
     const whatsappUrl = `https://wa.me/${clientWaNumber}?text=${waText}`;
+
+    await sendLeadNotificationEmail({
+      sourceLabel: 'Website & SEO Audit Tool',
+      subject: `🔍 Website Audit Lead (${domain} — ${overallScore}/100): ${cleanName}`,
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      company: domain,
+      service: `Website & SEO Audit (${grade})`,
+      budget: 'Audit Follow-up / Rebuild',
+      timeline: 'Immediate Review',
+      summary: `Audited URL: ${targetUrl}\nOverall Score: ${overallScore}/100 (Grade ${grade})\nSpeed: ${speedScore}/100 | SEO: ${seoScore}/100 | Mobile: ${mobileScore}/100 | Security: ${securityScore}/100\nTTFB: ${ttfbMs}ms | Page Weight: ${htmlSizeKb}KB`,
+      whatsappUrl,
+    });
 
     return NextResponse.json({
       success: true,

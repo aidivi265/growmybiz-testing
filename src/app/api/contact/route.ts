@@ -57,7 +57,9 @@ export async function POST(request: Request) {
 
     // 3. Cloudflare Turnstile Bot Verification
     const clientToken = turnstileToken || request.headers.get('cf-turnstile-response');
-    const botCheck = await verifyTurnstileToken(clientToken, ip);
+    const botCheck = await verifyTurnstileToken(clientToken, ip, {
+      allowedActions: ['contact_page', 'schedule_call_modal'],
+    });
     if (!botCheck.success) {
       return NextResponse.json(
         { error: botCheck.error || 'Bot verification failed. Please complete the security check.' },

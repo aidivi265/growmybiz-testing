@@ -61,3 +61,45 @@ export function sanitizePhone(phone?: string): string | null {
   const cleaned = phone.replace(/[^\d+()-\s.]/g, '').trim();
   return cleaned.length >= 7 && cleaned.length <= 25 ? cleaned : null;
 }
+
+/**
+ * Validates Markdown/CMS hyperlink URIs against a strict safe protocol allowlist.
+ * Returns null when the URI uses an unsafe scheme such as javascript:, data:, or vbscript:.
+ */
+export function sanitizeSafeHref(href?: string | null): string | null {
+  if (!href || typeof href !== 'string') return null;
+  const trimmed = href.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return trimmed.startsWith('//') ? null : trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    const allowed = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+    return allowed.has(parsed.protocol) ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Validates inline Markdown image sources strictly (relative / paths or HTTP/HTTPS only).
+ */
+export function sanitizeSafeImageSrc(src?: string | null): string | null {
+  if (!src || typeof src !== 'string') return null;
+  const trimmed = src.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith('/')) {
+    return trimmed.startsWith('//') ? null : trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? trimmed : null;
+  } catch {
+    return null;
+  }
+}

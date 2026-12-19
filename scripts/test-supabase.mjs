@@ -5,7 +5,7 @@ import path from 'path';
 // Load .env.local if not already in env
 const envPath = path.resolve(process.cwd(), '.env.local');
 if (fs.existsSync(envPath)) {
-  const lines = fs.readFileSync(envPath, 'utf-8').split('\n');
+  const lines = fs.readFileSync(envPath, 'utf-8').replace(/^\uFEFF/, '').split('\n');
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
@@ -19,7 +19,11 @@ if (fs.existsSync(envPath)) {
 }
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SECRET_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY;
 
 console.log('Testing Supabase Connection...');
 console.log('URL:', supabaseUrl ? 'Configured (' + supabaseUrl + ')' : 'MISSING');
@@ -33,7 +37,19 @@ if (!supabaseUrl || !supabaseKey) {
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function checkTables() {
-  const tables = ['services', 'portfolio_projects', 'articles', 'testimonials', 'page_content', 'seo_metadata', 'inquiries', 'site_settings'];
+  const tables = [
+    'services',
+    'portfolio_projects',
+    'articles',
+    'testimonials',
+    'page_content',
+    'seo_metadata',
+    'inquiries',
+    'site_settings',
+    'projects',
+    'rate_limits',
+    'admin_audit_logs',
+  ];
   console.log('\nChecking tables in database:');
   
   for (const table of tables) {
@@ -47,6 +63,23 @@ async function checkTables() {
     } catch (err) {
       console.log(`❌ Table '${table}': Exception - ${err.message}`);
     }
+  }
+
+  console.log('\nChecking RPC check_rate_limit:');
+  try {
+    const { data, error } = await supabase.rpc('check_rate_limit', {
+      p_key: 'healthcheck:probe',
+      p_limit: 100,
+      p_window_ms: 60000,
+    });
+    if (error) {
+      console.log(`❌ RPC 'check_rate_limit': Error - ${error.message}`);
+    } else {
+      console.log(`✅ RPC 'check_rate_limit': Connected! (${JSON.stringify(data)})`);
+      await supabase.from('rate_limits').delete().eq('key', 'healthcheck:probe');
+    }
+  } catch (err) {
+    console.log(`❌ RPC 'check_rate_limit': Exception - ${err.message}`);
   }
 
   console.log('\nChecking Supabase Storage buckets:');

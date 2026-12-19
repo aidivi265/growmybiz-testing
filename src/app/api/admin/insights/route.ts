@@ -65,7 +65,7 @@ export async function POST(request: Request) {
           title: title.trim(),
           excerpt: excerpt || '',
           content_markdown: content_markdown || '',
-          cover_image: cover_image || '/portfolio-mockups/mobile-app.png',
+          cover_image: cover_image || '/brand-logo-white-bg.png',
           author: author || 'Growmybiz24 Team',
           read_time: read_time || '4 min read',
           tags: tags || [],

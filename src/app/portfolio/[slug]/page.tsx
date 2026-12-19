@@ -435,7 +435,7 @@ export default async function PortfolioItemPage({ params }: Props) {
                 >
                   Start a similar project
                 </p>
-                <p className="text-white/45 text-xs mb-4 leading-relaxed">
+                <p className="text-slate-300 text-xs mb-4 leading-relaxed">
                   Tell us your goal. We&apos;ll scope it clearly before any commitment.
                 </p>
                 <Link href="/contact" className="btn btn-primary btn-sm w-full">

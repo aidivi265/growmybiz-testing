@@ -76,7 +76,9 @@ async function isRateLimitedEdge(key: string, limit: number, windowMs: number): 
         headers: {
           'Content-Type': 'application/json',
           apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
+          ...(!supabaseKey.startsWith('sb_')
+            ? { Authorization: `Bearer ${supabaseKey}` }
+            : {}),
         },
         body: JSON.stringify({
           p_key: key,
@@ -104,9 +106,87 @@ async function isRateLimitedEdge(key: string, limit: number, windowMs: number): 
 }
 
 // ── Web Crypto HMAC Session Verifier for Edge Middleware ──────────────────────
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET ||
-  'growmybizz_super_secret_session_key_2025_prod_secure';
+function getEdgeSessionSecret(): string | null {
+  const configured = (process.env.ADMIN_SESSION_SECRET || '').replace(/[\uFEFF]/g, '').trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV !== 'production') {
+    return 'dev_only_local_session_secret_do_not_use_in_prod';
+  }
+  return null;
+}
+
+const ALLOWED_PRODUCTION_HOSTS = new Set([
+  'growmybiz24.com',
+  'www.growmybiz24.com',
+  'growmybizz.com',
+  'www.growmybizz.com',
+  'growmybizz.vercel.app',
+  'growmybiz24-divyanshguptatechin.vercel.app',
+]);
+
+const PROJECT_PREVIEW_HOST_REGEX = /^growmybiz24-[a-z0-9-]+-divyanshguptatechin\.vercel\.app$/;
+
+function extractHostname(hostOrUrl: string): string {
+  const trimmed = hostOrUrl.trim().toLowerCase();
+  if (!trimmed) return '';
+  try {
+    const asUrl = trimmed.includes('://') ? trimmed : `https://${trimmed}`;
+    return new URL(asUrl).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function isAllowedRequestOrigin(origin: string, request: NextRequest): boolean {
+  if (!origin) return true; // Non-browser / server-to-server requests without Origin header
+
+  let originUrl: URL;
+  try {
+    originUrl = new URL(origin);
+  } catch {
+    return false;
+  }
+
+  if (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:') {
+    return false;
+  }
+
+  const originHost = originUrl.hostname.toLowerCase();
+  if (!originHost) return false;
+
+  const rawHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+    .split(',')[0]
+    .trim();
+  const requestHost = extractHostname(rawHost);
+
+  if (requestHost && originHost === requestHost) {
+    return true;
+  }
+
+  if (ALLOWED_PRODUCTION_HOSTS.has(originHost) || PROJECT_PREVIEW_HOST_REGEX.test(originHost)) {
+    return true;
+  }
+
+  const envHosts = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .map(extractHostname)
+    .filter(Boolean);
+
+  if (envHosts.includes(originHost)) {
+    return true;
+  }
+
+  if (process.env.NODE_ENV !== 'production' && (originHost === 'localhost' || originHost === '127.0.0.1')) {
+    return true;
+  }
+
+  return false;
+}
 
 function base64UrlToUint8Array(base64url: string): Uint8Array {
   let base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
@@ -124,6 +204,9 @@ function base64UrlToUint8Array(base64url: string): Uint8Array {
 async function verifyAdminSessionEdge(token?: string | null): Promise<boolean> {
   if (!token || !token.includes('.')) return false;
 
+  const sessionSecret = getEdgeSessionSecret();
+  if (!sessionSecret) return false;
+
   const [payloadBase64, signature] = token.split('.');
   if (!payloadBase64 || !signature) return false;
 
@@ -131,7 +214,7 @@ async function verifyAdminSessionEdge(token?: string | null): Promise<boolean> {
     const enc = new TextEncoder();
     const key = await crypto.subtle.importKey(
       'raw',
-      enc.encode(SESSION_SECRET),
+      enc.encode(sessionSecret),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['verify']
@@ -189,19 +272,8 @@ export async function middleware(request: NextRequest) {
   // ── 3. CSRF & Origin Validation for Mutating API Requests ──────────────────
   if (pathname.startsWith('/api/') && ['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method)) {
     const origin = request.headers.get('origin') || '';
-    const host = request.headers.get('host') || '';
 
-    // Allow requests from same host, vercel preview deployments, or local development
-    const isAllowedOrigin =
-      !origin ||
-      origin.includes(host) ||
-      origin.includes('localhost') ||
-      origin.includes('127.0.0.1') ||
-      origin.includes('growmybiz24') ||
-      origin.includes('.vercel.app') ||
-      origin.includes('growmybizz.com');
-
-    if (!isAllowedOrigin) {
+    if (!isAllowedRequestOrigin(origin, request)) {
       return new NextResponse(
         JSON.stringify({ error: 'Forbidden: Cross-site request forgery verification failed.' }),
         {

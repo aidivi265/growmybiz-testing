@@ -62,13 +62,18 @@ export async function POST(request: Request) {
       });
 
       if (!supaError && supaData?.user) {
-        authenticated = true;
-        authProvider = 'supabase';
-        authUser = {
-          id: supaData.user.id,
-          email: supaData.user.email,
-          role: (supaData.user.user_metadata?.role as string) || 'admin',
-        };
+        const appRole = supaData.user.app_metadata?.role;
+        if (appRole === 'admin') {
+          authenticated = true;
+          authProvider = 'supabase';
+          authUser = {
+            id: supaData.user.id,
+            email: supaData.user.email,
+            role: 'admin',
+          };
+        } else {
+          console.warn('[SECURITY] Supabase user authenticated without app_metadata.role === "admin"; access denied.');
+        }
       }
     } catch {
       // Fall through to fallback

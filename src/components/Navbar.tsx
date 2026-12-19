@@ -145,7 +145,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
 
             {/* ── Official Brand Logo ── */}
             <div className="shrink-0 flex items-center">
-              <BrandLogo theme="dark" size="md" asLink={true} />
+              <BrandLogo theme="light" size="md" asLink={true} />
             </div>
 
             {/* ── Desktop Navigation ── */}
@@ -169,9 +169,9 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               {pageVisibility.portal !== false && (
                 <Link
                   href="/portal"
-                  className="h-9 px-3 hidden md:inline-flex items-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  className="h-9 px-3 hidden md:inline-flex items-center gap-1.5 rounded-xl bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E8EDF4] hover:border-[#BFDBFE] text-xs font-semibold text-[#0F1C31] hover:text-[#2563EB] transition-colors whitespace-nowrap shrink-0"
                 >
-                  <LayoutDashboard size={13} className="text-cyan-400" />
+                  <LayoutDashboard size={13} className="text-[#2563EB]" />
                   <span>Client Portal</span>
                 </Link>
               )}
@@ -180,7 +180,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               {pageVisibility.startProject !== false && (
                 <Link
                   href="/start-project"
-                  className="h-9 px-3.5 sm:px-4 inline-flex items-center gap-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)] whitespace-nowrap shrink-0"
+                  className="h-9 px-3.5 sm:px-4 inline-flex items-center gap-1.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#2563EB] to-[#4F46E5] hover:from-[#1D4ED8] hover:to-[#4338CA] transition-all shadow-[0_4px_14px_rgba(37,99,235,0.28)] whitespace-nowrap shrink-0"
                 >
                   <span>Start a Project</span>
                   <ArrowRight size={14} />
@@ -190,7 +190,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               {/* Mobile Menu Toggle */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="lg:hidden h-9 w-9 flex items-center justify-center rounded-xl border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.05] transition-colors shrink-0"
+                className="lg:hidden h-9 w-9 flex items-center justify-center rounded-xl border border-[#E8EDF4] bg-[#F8FAFC] text-[#0F1C31] hover:text-[#2563EB] hover:bg-[#EFF6FF] transition-colors shrink-0"
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileOpen}
               >
@@ -234,18 +234,18 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
           <nav className="flex-1 overflow-y-auto py-3 px-3">
             {/* Interactive Tools Highlight */}
             {(pageVisibility.estimator !== false || pageVisibility.audit !== false) && (
-            <div className="mb-3.5 p-2 bg-slate-50 border border-slate-200/80 rounded-2xl space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-0.5">
+            <div className="mb-3.5 p-2 bg-white/[0.04] border border-white/10 rounded-2xl space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 px-2 pt-0.5">
                 Interactive Studio Tools
               </div>
               {pageVisibility.estimator !== false && (
               <Link
                 href="/estimator"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-200 shadow-2xs hover:bg-blue-50/50 hover:text-blue-600 hover:border-blue-300 transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#111C33] border border-white/10 hover:border-cyan-400/50 hover:bg-[#162442] transition-colors"
               >
                 <span className="flex items-center gap-2.5">
-                  <Calculator size={15} className="text-blue-600" />
+                  <Calculator size={15} className="text-cyan-400" />
                   <span>Cost &amp; Scope Estimator</span>
                 </span>
                 <ArrowRight size={13} className="text-slate-400" />
@@ -255,10 +255,10 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               <Link
                 href="/audit"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-800 bg-white border border-slate-200 shadow-2xs hover:bg-emerald-50/50 hover:text-emerald-600 hover:border-emerald-300 transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#111C33] border border-white/10 hover:border-emerald-400/50 hover:bg-[#162442] transition-colors"
               >
                 <span className="flex items-center gap-2.5">
-                  <Search size={15} className="text-emerald-600" />
+                  <Search size={15} className="text-emerald-400" />
                   <span>Free Website &amp; SEO Audit</span>
                 </span>
                 <ArrowRight size={13} className="text-slate-400" />
@@ -278,20 +278,20 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
                       }
                       className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                         isActive(item.href)
-                          ? 'text-cyan-400 bg-cyan-950/40'
-                          : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                          ? 'text-cyan-300 bg-cyan-500/15 font-semibold'
+                          : 'text-slate-200 hover:text-white hover:bg-white/[0.06]'
                       }`}
                     >
                       <span>{item.label}</span>
                       <ChevronDown
                         size={15}
-                        className={`transition-transform duration-200 text-[#64748B] ${
-                          mobileExpanded === item.href ? 'rotate-180 text-[#2563EB]' : ''
+                        className={`transition-transform duration-200 text-slate-400 ${
+                          mobileExpanded === item.href ? 'rotate-180 text-cyan-400' : ''
                         }`}
                       />
                     </button>
                     {mobileExpanded === item.href && (
-                      <div className="ml-3 pl-3 border-l-2 border-[#EFF6FF] mt-1 mb-2 space-y-0.5">
+                      <div className="ml-3 pl-3 border-l-2 border-cyan-500/30 mt-1 mb-2 space-y-0.5">
                         {item.children.map((child) => {
                           const slug = child.href.replace('/services/', '').replace('/', '');
                           const meta = SERVICE_META[slug] || DEFAULT_SERVICE_META;
@@ -304,8 +304,8 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
                               onClick={() => setMobileOpen(false)}
                               className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
                                 isChildActive
-                                  ? 'text-[#2563EB] font-semibold bg-blue-50/60'
-                                  : 'text-[#475569] hover:text-[#0F1C31]'
+                                  ? 'text-cyan-300 font-semibold bg-cyan-500/15'
+                                  : 'text-slate-300 hover:text-white hover:bg-white/[0.05]'
                               }`}
                             >
                               <div className={`w-5 h-5 rounded-md flex items-center justify-center ${meta.iconBg} ${meta.iconColor} shrink-0`}>
@@ -324,8 +324,8 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
                     onClick={() => setMobileOpen(false)}
                     className={`block px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       isActive(item.href)
-                        ? 'text-[#2563EB] bg-[#EFF6FF]'
-                        : 'text-[#334155] hover:text-[#0F1C31] hover:bg-[#F8FAFC]'
+                        ? 'text-cyan-300 bg-cyan-500/15 font-semibold'
+                        : 'text-slate-200 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
                     {item.label}
@@ -334,13 +334,13 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               </div>
             ))}
           </nav>
-          <div className="px-4 py-2.5 border-t border-white/10 bg-[#070D19] flex items-center justify-between text-[11px] text-slate-400">
-            <span>???? India Operations</span>
-            <span className="font-mono font-bold text-cyan-400">INR (?)</span>
+          <div className="px-4 py-2.5 border-t border-white/10 bg-[#070D19] flex items-center justify-between text-[11px] text-slate-300">
+            <span>🇮🇳 India Operations</span>
+            <span className="font-mono font-bold text-cyan-400">INR (₹)</span>
           </div>
 
           {/* Drawer Footer CTA */}
-          <div className="p-4 border-t border-[#E8EDF4] space-y-2">
+          <div className="p-4 border-t border-white/10 bg-[#070D19] space-y-2">
             {pageVisibility.startProject !== false && (
             <Link
               href="/start-project"
@@ -352,14 +352,14 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
               <ArrowRight size={14} />
             </Link>
             )}
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className={`grid ${pageVisibility.portal !== false ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-1`}>
               {pageVisibility.portal !== false && (
               <Link
                 href="/portal"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-[#0F1C31] bg-[#F8FAFC] border border-[#E8EDF4] hover:bg-[#F1F5F9]"
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-slate-200 bg-white/[0.05] border border-white/10 hover:bg-white/[0.1]"
               >
-                <LayoutDashboard size={13} className="text-[#2563EB]" />
+                <LayoutDashboard size={13} className="text-cyan-400" />
                 Client Portal
               </Link>
               )}
@@ -369,7 +369,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
                   setMobileOpen(false);
                   setInquiryModalOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-[#2563EB] bg-[#EFF6FF] border border-[#BFDBFE] hover:bg-[#DBEAFE]"
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20"
               >
                 <MessageSquare size={13} />
                 Quick Inquire
@@ -564,12 +564,12 @@ function NavItemComponent({
                       <Calculator size={13} />
                     </div>
                     <span>Scope &amp; Cost Estimator</span>
-                    <span className="text-[11px] text-slate-400 group-hover:translate-x-0.5 transition-transform">?</span>
+                    <ArrowRight size={12} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                 )}
 
                 {pageVisibility.estimator !== false && pageVisibility.audit !== false && (
-                  <span className="w-1 h-1 rounded-full bg-slate-300" />
+                  <span className="w-1 h-1 rounded-full bg-slate-600" />
                 )}
 
                 {pageVisibility.audit !== false && (
@@ -581,7 +581,7 @@ function NavItemComponent({
                       <Search size={13} />
                     </div>
                     <span>Free Website &amp; SEO Audit</span>
-                    <span className="text-[11px] text-slate-400 group-hover:translate-x-0.5 transition-transform">?</span>
+                    <ArrowRight size={12} className="text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                 )}
               </div>

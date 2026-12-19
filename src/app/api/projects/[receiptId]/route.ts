@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
-import { getProjectByReceiptId, verifyProjectAuthorization, getSanitizedPublicProject } from '@/lib/projectStore';
+import {
+  getProjectByReceiptId,
+  verifyProjectAuthorization,
+  getSanitizedPublicProject,
+  sanitizeProjectResponse,
+} from '@/lib/projectStore';
 
 async function checkAdminAuth(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -27,30 +32,39 @@ export async function GET(
       );
     }
 
-    // Extract authorization credentials
+    // Extract authorization credentials (client secret token or authenticated admin session only)
     const { searchParams } = new URL(request.url);
     const providedToken = request.headers.get('x-client-token') || searchParams.get('token');
-    const providedEmail = searchParams.get('email');
     const isAdmin = await checkAdminAuth();
 
-    const isAuthorized = verifyProjectAuthorization(project, providedToken, providedEmail, isAdmin);
+    const isAuthorized = verifyProjectAuthorization(project, providedToken, isAdmin);
+    const secureHeaders = {
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    };
 
     if (!isAuthorized) {
       // Return strict sanitized public view — zero PII, zero financial leakage
       const sanitized = getSanitizedPublicProject(project);
-      return NextResponse.json({
-        success: true,
-        project: sanitized,
-        isRestricted: true,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          project: sanitized,
+          isRestricted: true,
+        },
+        { headers: secureHeaders }
+      );
     }
 
-    // Authorized access: full project details
-    return NextResponse.json({
-      success: true,
-      project,
-      isRestricted: false,
-    });
+    // Authorized access: full project details without internal secret token or OTP fields
+    return NextResponse.json(
+      {
+        success: true,
+        project: sanitizeProjectResponse(project),
+        isRestricted: false,
+      },
+      { headers: secureHeaders }
+    );
   } catch (error: any) {
     console.error('Error fetching project:', error);
     return NextResponse.json({ error: 'Server error retrieving project.' }, { status: 500 });

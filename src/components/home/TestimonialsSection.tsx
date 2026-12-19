@@ -56,7 +56,7 @@ export default function TestimonialsSection({ testimonials: propTestimonials }: 
               actually looks like.
             </span>
           </h2>
-          <p className="text-white/50 text-sm mt-3 leading-relaxed">
+          <p className="text-slate-300 text-sm mt-3 leading-relaxed">
             Real outcomes from direct engagements. We measure our success by the clarity of delivery and the revenue growth delivered to our clients.
           </p>
         </div>

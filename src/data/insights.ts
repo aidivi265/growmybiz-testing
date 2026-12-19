@@ -42,7 +42,7 @@ Start with the value proposition. Then the CTA. Then trust signals. In that orde
     readTime: 5,
     featured: true,
     published: true,
-    coverImage: '/blog/placeholder-1.jpg',
+    coverImage: '/brand-logo-white-bg.png',
   },
   {
     id: 'blog-2',
@@ -89,7 +89,7 @@ SEO takes time. Expect meaningful movement in 3–6 months for a new site target
     readTime: 7,
     featured: true,
     published: true,
-    coverImage: '/blog/placeholder-2.jpg',
+    coverImage: '/brand-logo-white-bg.png',
   },
   {
     id: 'blog-3',
@@ -134,7 +134,7 @@ A 30-minute conversation with a clear brief saves many hours of revisions. Inves
     readTime: 4,
     featured: false,
     published: true,
-    coverImage: '/blog/placeholder-3.jpg',
+    coverImage: '/brand-logo-white-bg.png',
   },
   {
     id: 'blog-4',
@@ -205,7 +205,7 @@ Start with one AI use case, test it properly, and expand from evidence — not e
     readTime: 6,
     featured: true,
     published: true,
-    coverImage: '/blog/placeholder-4.jpg',
+    coverImage: '/brand-logo-white-bg.png',
   },
   {
     id: 'blog-5',
@@ -252,7 +252,7 @@ Whatever structure you choose, agree deliverables, KPIs, reporting cadence and t
     readTime: 5,
     featured: false,
     published: true,
-    coverImage: '/blog/placeholder-5.jpg',
+    coverImage: '/brand-logo-white-bg.png',
   },
 ];
 

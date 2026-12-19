@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { supabaseAdmin } from './supabaseServer';
+import { escapeHtml } from './sanitizer';
 import type { ProjectRecord, QuotationDetails, MilestoneItem, MockupData, ClientFeedback } from '@/types/project';
 
 const LOCAL_STORAGE_DIR = path.join(process.cwd(), '.projects');
@@ -50,7 +51,7 @@ export function writeLocalProjectsBackup(projects: ProjectRecord[]): void {
 
 // Generate unique receipt ID: GMB-PRJ-2026-XXXX
 export function generateReceiptId(): string {
-  const random4 = Math.floor(1000 + Math.random() * 9000);
+  const random4 = crypto.randomInt(1000, 10000);
   return `GMB-PRJ-2026-${random4}`;
 }
 
@@ -316,11 +317,10 @@ export async function saveProject(project: ProjectRecord): Promise<ProjectRecord
   return project;
 }
 
-// Verify client access authorization
+// Verify client access authorization (strict token or admin session only — no email bypass)
 export function verifyProjectAuthorization(
   project: ProjectRecord,
   providedToken?: string | null,
-  providedEmail?: string | null,
   isAdmin: boolean = false
 ): boolean {
   if (isAdmin) return true;
@@ -328,6 +328,7 @@ export function verifyProjectAuthorization(
   if (providedToken && project.clientAccessToken) {
     const cleanProvided = providedToken.trim();
     const cleanActual = project.clientAccessToken.trim();
+    if (!cleanProvided || !cleanActual) return false;
     const bufA = Buffer.from(cleanProvided);
     const bufB = Buffer.from(cleanActual);
     if (bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB)) {
@@ -335,13 +336,17 @@ export function verifyProjectAuthorization(
     }
   }
 
-  if (providedEmail && project.clientEmail) {
-    if (providedEmail.trim().toLowerCase() === project.clientEmail.trim().toLowerCase()) {
-      return true;
-    }
-  }
-
   return false;
+}
+
+// Strip secret portal credentials before returning project payloads in API responses
+export function sanitizeProjectResponse(
+  project: ProjectRecord
+): Omit<ProjectRecord, 'clientAccessToken' | 'authOtp'> {
+  const { clientAccessToken: _clientAccessToken, authOtp: _authOtp, ...safeProject } = project;
+  void _clientAccessToken;
+  void _authOtp;
+  return safeProject;
 }
 
 // Return sanitized project for public/unauthorized viewers (Zero PII leakage)
@@ -549,7 +554,14 @@ export async function submitProjectFeedback(
 export async function requestProjectOtp(
   receiptId: string,
   email: string
-): Promise<{ success: boolean; error?: string; devOtp?: string; expiresAt?: string; whatsappVerifyUrl?: string }> {
+): Promise<{
+  success: boolean;
+  emailSent?: boolean;
+  error?: string;
+  devOtp?: string;
+  expiresAt?: string;
+  whatsappVerifyUrl?: string;
+}> {
   const project = await getProjectByReceiptId(receiptId);
   if (!project) {
     return { success: false, error: 'Project not found.' };
@@ -565,8 +577,8 @@ export async function requestProjectOtp(
     };
   }
 
-  // Generate 6-digit random code
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  // Generate cryptographically random 6-digit code
+  const code = crypto.randomInt(100000, 1000000).toString();
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
   project.authOtp = {
@@ -576,6 +588,86 @@ export async function requestProjectOtp(
   };
 
   await saveProject(project);
+
+  // Dispatch 6-digit OTP email via Resend
+  const cleanHeaderString = (str?: string) => (str || '').replace(/[^\x20-\x7E]/g, '').trim();
+  const resendApiKey = cleanHeaderString(process.env.RESEND_API_KEY);
+  const fromEmail = (process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <hello@growmybiz24.com>')
+    .replace(/[\uFEFF]/g, '')
+    .trim();
+
+  let emailSent = false;
+  if (resendApiKey) {
+    try {
+      const escapedName = escapeHtml(project.clientName || 'Client');
+      const escapedReceipt = escapeHtml(project.receiptId);
+      const escapedCode = escapeHtml(code);
+      const htmlOtpEmail = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Your Client Portal Verification Code</title></head>
+<body style="margin:0;padding:0;background-color:#F4F6F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F4F6F9;padding:30px 15px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:540px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #E2E8F0;">
+          <tr>
+            <td style="background:#0F1C31;padding:28px 30px;">
+              <p style="margin:0 0 6px 0;color:#8cb5f5;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Growmybiz24 Client Portal</p>
+              <h1 style="margin:0;color:#ffffff;font-size:20px;font-weight:800;">Your 6-Digit Verification Code</h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 30px;">
+              <p style="margin:0 0 14px 0;color:#0F1C31;font-size:15px;">Hi ${escapedName},</p>
+              <p style="margin:0 0 20px 0;color:#475569;font-size:14px;line-height:1.6;">
+                Use the verification code below to unlock confidential access to project <strong>${escapedReceipt}</strong>.
+              </p>
+              <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:18px;text-align:center;margin-bottom:20px;">
+                <span style="font-family:monospace;font-size:30px;font-weight:800;letter-spacing:0.22em;color:#0F1C31;">${escapedCode}</span>
+              </div>
+              <p style="margin:0;color:#64748B;font-size:12px;line-height:1.5;">
+                This code expires in 15 minutes and can only be tried 5 times. If you did not request access, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const resendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${resendApiKey}`,
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [cleanEmail],
+          subject: `Your Growmybiz24 Portal Code (${project.receiptId})`,
+          html: htmlOtpEmail,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (resendRes.ok) {
+        emailSent = true;
+      } else {
+        const errBody = await resendRes.text();
+        console.warn('[CLIENT AUTH OTP] Resend delivery failed:', resendRes.status, errBody.slice(0, 200));
+      }
+    } catch (err) {
+      console.warn('[CLIENT AUTH OTP] Error dispatching OTP via Resend:', err);
+    }
+  } else {
+    console.warn('[CLIENT AUTH OTP] RESEND_API_KEY not configured; OTP email not dispatched.');
+  }
 
   let adminWhatsAppNumber = (process.env.ADMIN_WHATSAPP_NUMBER || '917290884480').replace(/[^0-9]/g, '');
   if (adminWhatsAppNumber.length === 10) {
@@ -591,16 +683,11 @@ export async function requestProjectOtp(
   );
   const whatsappVerifyUrl = `https://wa.me/${adminWhatsAppNumber}?text=${clientWaMessage}`;
 
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-  console.log(`🔐 [CLIENT AUTH OTP GENERATED]`);
-  console.log(`📋 Project:    ${project.receiptId}`);
-  console.log(`✉️ Client:     ${project.clientEmail}`);
-  console.log(`🔑 6-Digit OTP: ${code}`);
-  console.log(`⏱️ Valid For:  15 Minutes (until ${expiresAt})`);
-  console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+  console.log(`[CLIENT AUTH OTP GENERATED] Project: ${project.receiptId} | Email dispatched: ${emailSent} | Valid until: ${expiresAt}`);
 
   return {
     success: true,
+    emailSent,
     expiresAt,
     whatsappVerifyUrl,
     devOtp: process.env.NODE_ENV !== 'production' ? code : undefined,

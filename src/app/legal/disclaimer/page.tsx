@@ -37,12 +37,13 @@ export default async function DisclaimerPage() {
           />
           <div className="mt-5">
             <h1 className="text-3xl lg:text-4xl font-bold text-white">Legal Disclaimer</h1>
-            <p className="text-white/40 text-sm mt-2">Last updated: February 2025</p>
+            <p className="text-slate-300 text-sm mt-2">Last updated: February 2025</p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="bg-white min-h-[55vh]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <LegalDocView slug="disclaimer" defaultTitle="Disclaimer">
         <div className="prose-legal space-y-8">
           <LegalSection title="1. Informational & Educational Purposes Only">
@@ -96,6 +97,7 @@ export default async function DisclaimerPage() {
           </LegalSection>
         </div>
         </LegalDocView>
+        </div>
       </div>
     </>
   );

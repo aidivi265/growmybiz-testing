@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- GROWMYBIZZ: 100% Idempotent Supabase Database Schema Migration
 -- Safe to run and re-run multiple times without errors.
--- Project: cswpwcmtjzutuownuvez (Growmybizz)
+-- Project: yklivkbyrbbmnltlmawk (Growmybiz24)
 -- ==============================================================================
 
 -- 1. Inbound Leads / Inquiries Table
@@ -29,15 +29,13 @@ ALTER TABLE public.inquiries ENABLE ROW LEVEL SECURITY;
 
 -- Drop existing policies first to prevent Error 42710 (already exists)
 DROP POLICY IF EXISTS "Allow public insert on inquiries" ON public.inquiries;
+DROP POLICY IF EXISTS "Public can insert inquiries" ON public.inquiries;
 DROP POLICY IF EXISTS "Service role full access on inquiries" ON public.inquiries;
 
--- Recreate policies cleanly
-CREATE POLICY "Allow public insert on inquiries"
-ON public.inquiries FOR INSERT
-WITH CHECK (true);
-
+-- Recreate policies cleanly (service_role only; lead forms submit via server APIs)
 CREATE POLICY "Service role full access on inquiries"
 ON public.inquiries FOR ALL
+TO service_role
 USING (true)
 WITH CHECK (true);
 
@@ -68,6 +66,7 @@ USING (true);
 
 CREATE POLICY "Service role full access on site_settings" 
 ON public.site_settings FOR ALL 
+TO service_role
 USING (true) 
 WITH CHECK (true);
 
@@ -108,6 +107,7 @@ USING (true);
 
 CREATE POLICY "Service role full access on portfolio" 
 ON public.portfolio FOR ALL 
+TO service_role
 USING (true) 
 WITH CHECK (true);
 
@@ -137,6 +137,7 @@ USING (true);
 
 CREATE POLICY "Service role full access on testimonials" 
 ON public.testimonials FOR ALL 
+TO service_role
 USING (true) 
 WITH CHECK (true);
 

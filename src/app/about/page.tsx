@@ -81,7 +81,7 @@ export default async function AboutPage() {
             >
               Built to help businesses<br />grow online.
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-3 max-w-xl">
+            <p className="text-slate-300 text-base leading-relaxed mt-3 max-w-xl">
               {settings?.description || 'A full-service digital agency that brings web, design, marketing, content and AI together — so growing businesses do not have to coordinate separate vendors.'}
             </p>
           </div>

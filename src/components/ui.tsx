@@ -142,7 +142,7 @@ export function SectionHeader({ eyebrow, title, subtitle, dark, navy, centered, 
         <p className={clsx(
           'mt-4 text-base leading-relaxed max-w-2xl',
           centered && 'mx-auto',
-          isDark ? 'text-white/50' : 'text-[#6B7E95]'
+          isDark ? 'text-slate-300' : 'text-[#6B7E95]'
         )}>
           {subtitle}
         </p>
@@ -194,7 +194,7 @@ export function Breadcrumb({ items, dark }: BreadcrumbProps) {
           {i > 0 && <ChevronRight size={11} className={dark ? 'text-white/25' : 'text-[#6B7E95]'} />}
           {item.href && i < items.length - 1 ? (
             <Link href={item.href}
-              className={clsx('text-xs font-medium transition-colors', dark ? 'text-white/40 hover:text-white/70' : 'text-[#6B7E95] hover:text-[#0F1C31]')}>
+              className={clsx('text-xs font-medium transition-colors', dark ? 'text-slate-300 hover:text-white' : 'text-[#6B7E95] hover:text-[#0F1C31]')}>
               {item.label}
             </Link>
           ) : (
@@ -220,7 +220,7 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
     <div className="space-y-1.5">
       {label && (
         <label htmlFor={inputId} className="block text-sm font-semibold text-[#0F1C31]">
-          {label}{props.required && <span className="text-red-500 ml-0.5">*</span>}
+          {label}{props.required && !label.trimEnd().endsWith('*') && <span className="text-red-500 ml-0.5">*</span>}
         </label>
       )}
       <input id={inputId}
@@ -254,7 +254,7 @@ export function Textarea({ label, error, hint, className, id, ...props }: Textar
     <div className="space-y-1.5">
       {label && (
         <label htmlFor={inputId} className="block text-sm font-semibold text-[#0F1C31]">
-          {label}{props.required && <span className="text-red-500 ml-0.5">*</span>}
+          {label}{props.required && !label.trimEnd().endsWith('*') && <span className="text-red-500 ml-0.5">*</span>}
         </label>
       )}
       <textarea id={inputId}
@@ -288,7 +288,7 @@ export function Select({ label, error, options, className, id, ...props }: Selec
     <div className="space-y-1.5">
       {label && (
         <label htmlFor={inputId} className="block text-sm font-semibold text-[#0F1C31]">
-          {label}{props.required && <span className="text-red-500 ml-0.5">*</span>}
+          {label}{props.required && !label.trimEnd().endsWith('*') && <span className="text-red-500 ml-0.5">*</span>}
         </label>
       )}
       <select id={inputId}

@@ -34,12 +34,13 @@ export default async function TermsOfServicePage() {
           />
           <div className="mt-5">
             <h1 className="text-3xl lg:text-4xl font-bold text-white">Terms of Service</h1>
-            <p className="text-white/40 text-sm mt-2">Last updated: January 15, 2025</p>
+            <p className="text-slate-300 text-sm mt-2">Last updated: January 15, 2025</p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="bg-white min-h-[55vh]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <LegalDocView slug="terms-of-service" defaultTitle="Terms of Service">
         <div className="space-y-8">
           <LegalSection title="1. Agreement to terms">
@@ -84,7 +85,7 @@ export default async function TermsOfServicePage() {
           </LegalSection>
 
           <LegalSection title="10. Governing law">
-            <p>These terms are governed by and construed in accordance with the laws of India. Any legal action or proceeding arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts of Bengaluru, Karnataka, India.</p>
+            <p>These terms are governed by and construed in accordance with the laws of India. Any legal action or proceeding arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts of New Delhi, India.</p>
           </LegalSection>
 
           <LegalSection title="11. Changes to these terms">
@@ -96,6 +97,7 @@ export default async function TermsOfServicePage() {
           </LegalSection>
         </div>
         </LegalDocView>
+        </div>
       </div>
     </>
   );

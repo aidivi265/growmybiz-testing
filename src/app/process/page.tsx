@@ -66,7 +66,7 @@ export default async function ProcessPage() {
             >
               Clear process,<br />no surprises.
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-3 max-w-xl">
+            <p className="text-slate-300 text-base leading-relaxed mt-3 max-w-xl">
               A repeatable six-step delivery process that keeps projects clear, communication transparent and expectations agreed before work begins.
             </p>
           </div>

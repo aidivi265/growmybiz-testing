@@ -130,7 +130,7 @@ export default function NotFound() {
 
         {/* Quick Route Recovery Suggestions */}
         <div className="pt-8 border-t border-white/10 text-left">
-          <p className="text-xs uppercase tracking-wider text-white/40 font-mono mb-3 text-center sm:text-left">
+          <p className="text-xs uppercase tracking-wider text-slate-300 font-mono mb-3 text-center sm:text-left">
             Popular destinations to explore:
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -145,7 +145,7 @@ export default function NotFound() {
                 </span>
                 <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <p className="text-[11px] text-white/50 mt-1 line-clamp-1">Web, App & AI Dev</p>
+              <p className="text-[11px] text-slate-300 mt-1 line-clamp-1">Web, App & AI Dev</p>
             </Link>
 
             <Link
@@ -159,7 +159,7 @@ export default function NotFound() {
                 </span>
                 <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <p className="text-[11px] text-white/50 mt-1 line-clamp-1">15+ Live Deliveries</p>
+              <p className="text-[11px] text-slate-300 mt-1 line-clamp-1">15+ Live Deliveries</p>
             </Link>
 
             <Link
@@ -173,7 +173,7 @@ export default function NotFound() {
                 </span>
                 <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <p className="text-[11px] text-white/50 mt-1 line-clamp-1">Instant Quotation</p>
+              <p className="text-[11px] text-slate-300 mt-1 line-clamp-1">Instant Quotation</p>
             </Link>
 
             <Link
@@ -187,7 +187,7 @@ export default function NotFound() {
                 </span>
                 <ArrowRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
-              <p className="text-[11px] text-white/50 mt-1 line-clamp-1">Growth Engineering</p>
+              <p className="text-[11px] text-slate-300 mt-1 line-clamp-1">Growth Engineering</p>
             </Link>
           </div>
         </div>

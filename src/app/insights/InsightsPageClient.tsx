@@ -59,7 +59,7 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
             >
               Practical thinking<br />for growing businesses.
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-3 max-w-lg">
+            <p className="text-slate-300 text-base leading-relaxed mt-3 max-w-lg">
               Guides, frameworks and honest thinking on web, design, marketing, AI and strategy.
             </p>
           </div>

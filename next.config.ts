@@ -3,12 +3,12 @@ import type { NextConfig } from "next";
 // Content Security Policy (CSP) - Hardened production policy
 const cspHeader = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com;
+  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com https://challenges.cloudflare.com;
   style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
   img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.wp.com https://s0.wp.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://*.growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.googletagmanager.com https://www.google-analytics.com;
   font-src 'self' https://fonts.gstatic.com data:;
-  connect-src 'self' ws: wss: http://localhost:* https://localhost:* https://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://region1.google-analytics.com;
-  frame-src 'self' https://www.figma.com;
+  connect-src 'self' ws: wss: http://localhost:* https://localhost:* https://*.supabase.co https://va.vercel-scripts.com https://vitals.vercel-insights.com https://*.vercel.app https://growmybiz24.com https://*.growmybiz24.com https://growmybizz.vercel.app https://growmybizz.com https://*.growmybizz.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com;
+  frame-src 'self' https://www.figma.com https://challenges.cloudflare.com;
   frame-ancestors 'none';
   base-uri 'self';
   form-action 'self';
@@ -140,7 +140,7 @@ const nextConfig: NextConfig = {
       {
         source: "/api/settings",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=60, stale-while-revalidate=300" },
+          { key: "Cache-Control", value: "no-store, no-cache, must-revalidate, proxy-revalidate" },
         ],
       },
       // Dedicated anti-indexing protection for Admin routes

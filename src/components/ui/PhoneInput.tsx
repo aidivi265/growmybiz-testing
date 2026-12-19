@@ -223,7 +223,7 @@ export default function PhoneInput({
             <ChevronDown
               size={13}
               className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} ${
-                isDark ? 'text-white/50' : 'text-[#6B7E95]'
+                isDark ? 'text-slate-300' : 'text-[#6B7E95]'
               }`}
             />
           </button>
@@ -270,7 +270,7 @@ export default function PhoneInput({
                     : 'bg-white border-[#E8EDF4] text-[#0F1C31]'
                 }`}
               >
-                <Search size={13} className={isDark ? 'text-white/40' : 'text-[#6B7E95]'} />
+                <Search size={13} className={isDark ? 'text-slate-300' : 'text-[#6B7E95]'} />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -289,7 +289,7 @@ export default function PhoneInput({
                 <div className="mb-1">
                   <div
                     className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                      isDark ? 'text-white/40' : 'text-[#6B7E95]'
+                      isDark ? 'text-slate-300' : 'text-[#6B7E95]'
                     }`}
                   >
                     Top Destinations
@@ -337,7 +337,7 @@ export default function PhoneInput({
                   />
                   <div
                     className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
-                      isDark ? 'text-white/40' : 'text-[#6B7E95]'
+                      isDark ? 'text-slate-300' : 'text-[#6B7E95]'
                     }`}
                   >
                     All Countries
@@ -386,7 +386,7 @@ export default function PhoneInput({
               ) : (
                 <div
                   className={`p-4 text-center text-xs ${
-                    isDark ? 'text-white/50' : 'text-[#6B7E95]'
+                    isDark ? 'text-slate-300' : 'text-[#6B7E95]'
                   }`}
                 >
                   <Globe size={18} className="mx-auto mb-1 opacity-50" />
@@ -400,7 +400,7 @@ export default function PhoneInput({
 
       {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
       {hint && !error && (
-        <p className={`text-xs ${isDark ? 'text-white/50' : 'text-[#6B7E95]'}`}>{hint}</p>
+        <p className={`text-xs ${isDark ? 'text-slate-300' : 'text-[#6B7E95]'}`}>{hint}</p>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
-import { getAllProjects } from '@/lib/projectStore';
+import { getAllProjects, sanitizeProjectResponse } from '@/lib/projectStore';
 
 async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -19,7 +19,7 @@ export async function GET() {
   }
 
   try {
-    const projects = await getAllProjects();
+    const projects = (await getAllProjects()).map((project) => sanitizeProjectResponse(project));
     return NextResponse.json({ success: true, projects });
   } catch (error: any) {
     console.error('Error fetching admin projects:', error);

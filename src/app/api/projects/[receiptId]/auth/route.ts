@@ -49,13 +49,19 @@ export async function POST(
         );
       }
 
-      return NextResponse.json({
-        success: true,
-        message: 'A 6-digit security code has been generated for your project.',
-        expiresAt: result.expiresAt,
-        whatsappVerifyUrl: result.whatsappVerifyUrl,
-        devOtp: result.devOtp, // Returned only in development for effortless testing
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          emailSent: !!result.emailSent,
+          message: result.emailSent
+            ? 'A 6-digit security code has been sent to your email.'
+            : 'A 6-digit verification code has been generated. Please use WhatsApp verification if email delivery is delayed.',
+          expiresAt: result.expiresAt,
+          whatsappVerifyUrl: result.whatsappVerifyUrl,
+          devOtp: result.devOtp, // Returned only in development for testing
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
     // ─── ACTION 2: Verify 6-digit OTP code ──────────────────────────────

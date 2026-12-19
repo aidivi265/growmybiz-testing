@@ -4,6 +4,7 @@ import type { ProjectRecord } from '@/types/project';
 import { sanitizeString, escapeHtml, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { sendLeadNotificationEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -38,7 +39,9 @@ export async function POST(request: Request) {
 
     // 3. Cloudflare Turnstile Bot Verification
     const clientToken = body.turnstileToken || request.headers.get('cf-turnstile-response');
-    const botCheck = await verifyTurnstileToken(clientToken, ip);
+    const botCheck = await verifyTurnstileToken(clientToken, ip, {
+      allowedActions: ['start_project_wizard'],
+    });
     if (!botCheck.success) {
       return NextResponse.json(
         { error: botCheck.error || 'Bot verification failed. Please complete the security check.' },
@@ -117,6 +120,19 @@ export async function POST(request: Request) {
     newProject.quotation = generateDefaultQuotation(newProject);
 
     await saveProject(newProject);
+
+    await sendLeadNotificationEmail({
+      sourceLabel: 'Start-a-Project Intake',
+      subject: `🚀 New Project Brief (${receiptId}): ${newProject.clientName}`,
+      name: newProject.clientName,
+      email: newProject.clientEmail,
+      phone: newProject.clientPhone,
+      company: newProject.companyName,
+      service: newProject.serviceTitle,
+      budget: newProject.budgetRange,
+      timeline: newProject.targetTimeline,
+      summary: `Receipt ID: ${receiptId}\nLocation: ${newProject.city}, ${newProject.country}\nGoal: ${newProject.primaryGoal}${newProject.technicalNotes ? `\nNotes: ${newProject.technicalNotes}` : ''}`,
+    });
 
     console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
     console.log(`🚀 [NEW PROJECT INTAKE SAVED TO SUPABASE]`);

@@ -165,7 +165,7 @@ export default function ErrorBoundary({
         </div>
 
         {/* Quick Route Recovery */}
-        <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-white/50">
+        <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
           <span>Need immediate assistance?</span>
           <Link href="/services" className="text-white hover:text-emerald-400 underline underline-offset-4 flex items-center gap-1">
             <Layers size={12} /> View Services

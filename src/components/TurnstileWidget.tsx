@@ -28,6 +28,7 @@ interface TurnstileWidgetProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   onError?: (error: any) => void;
+  resetKey?: number;
   theme?: 'light' | 'dark' | 'auto';
   size?: 'normal' | 'compact' | 'flexible';
   action?: string;
@@ -42,6 +43,7 @@ export default function TurnstileWidget({
   onVerify,
   onExpire,
   onError,
+  resetKey = 0,
   theme = 'light',
   size = 'normal',
   action = 'form_submit',
@@ -49,7 +51,16 @@ export default function TurnstileWidget({
 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const onVerifyRef = useRef(onVerify);
+  const onExpireRef = useRef(onExpire);
+  const onErrorRef = useRef(onError);
   const [scriptLoaded, setScriptLoaded] = useState(() => typeof window !== 'undefined' && Boolean((window as unknown as { turnstile?: unknown }).turnstile));
+
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+    onExpireRef.current = onExpire;
+    onErrorRef.current = onError;
+  }, [onVerify, onExpire, onError]);
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || DEFAULT_SITE_KEY;
 
@@ -81,14 +92,14 @@ export default function TurnstileWidget({
     };
     script.onerror = (e) => {
       console.warn('[TURNSTILE] Failed to load Cloudflare Turnstile script:', e);
-      if (onError) onError(e);
+      onErrorRef.current?.(e);
       // In case of blocker or offline, simulate pass token in dev
       if (process.env.NODE_ENV !== 'production') {
-        onVerify('dev_simulated_turnstile_pass_token');
+        onVerifyRef.current('dev_simulated_turnstile_pass_token');
       }
     };
     document.head.appendChild(script);
-  }, [onError, onVerify]);
+  }, []);
 
   // 2. Render widget when container and script are ready
   useEffect(() => {
@@ -107,14 +118,15 @@ export default function TurnstileWidget({
         size,
         action,
         callback: (token: string) => {
-          onVerify(token);
+          onVerifyRef.current(token);
         },
         'expired-callback': () => {
-          if (onExpire) onExpire();
+          onExpireRef.current?.();
         },
         'error-callback': (err) => {
           console.warn('[TURNSTILE] Challenge error:', err);
-          if (onError) onError(err);
+          onExpireRef.current?.();
+          onErrorRef.current?.(err);
         },
       });
     } catch (err) {
@@ -131,7 +143,19 @@ export default function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [scriptLoaded, siteKey, theme, size, action, onVerify, onExpire, onError]);
+  }, [scriptLoaded, siteKey, theme, size, action]);
+
+  // 3. Reset single-use token cleanly when caller increments resetKey
+  useEffect(() => {
+    if (resetKey > 0 && widgetIdRef.current && window.turnstile) {
+      try {
+        window.turnstile.reset(widgetIdRef.current);
+      } catch {
+        // Ignore reset errors if widget unmounted
+      }
+      onExpireRef.current?.();
+    }
+  }, [resetKey]);
 
   return (
     <div className={`turnstile-container my-3 ${className}`}>

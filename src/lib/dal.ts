@@ -210,7 +210,7 @@ export async function fetchInsights(): Promise<BlogPost[]> {
         readTime: parseInt(a.read_time, 10) || 4,
         featured: true,
         published: a.is_published ?? true,
-        coverImage: a.cover_image || '/portfolio-mockups/mobile-app.png',
+        coverImage: a.cover_image || '/brand-logo-white-bg.png',
         updatedAt: a.updated_at || a.published_at || a.created_at,
       }));
     }
@@ -244,7 +244,7 @@ export async function fetchInsightBySlug(slug: string): Promise<BlogPost | null>
         readTime: parseInt(data.read_time, 10) || 4,
         featured: true,
         published: data.is_published ?? true,
-        coverImage: data.cover_image || '/portfolio-mockups/mobile-app.png',
+        coverImage: data.cover_image || '/brand-logo-white-bg.png',
       };
     }
     if (!error && !data) {

@@ -27,7 +27,10 @@ interface OrbitalNode {
   color: string;
   glow: string;
   angle: number; // in degrees
-  distance: number; // in px
+  rx: number; // horizontal ellipse radius in px
+  ry: number; // vertical ellipse radius in px
+  x: number;
+  y: number;
   size: 'sm' | 'md' | 'lg';
   delay: string;
 }
@@ -47,12 +50,12 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
 const DEFAULT_ICONS = [Code2, Bot, TrendingUp, Palette, Zap, Shield];
 
 const NODE_LAYOUT = [
-  { angle: 330, distance: 145, delay: '0s', size: 'md' as const },
-  { angle: 35, distance: 148, delay: '1.2s', size: 'md' as const },
-  { angle: 145, distance: 145, delay: '2.4s', size: 'md' as const },
-  { angle: 215, distance: 142, delay: '0.8s', size: 'md' as const },
-  { angle: 90, distance: 120, delay: '1.8s', size: 'sm' as const },
-  { angle: 270, distance: 120, delay: '3s', size: 'sm' as const },
+  { angle: 334, rx: 215, ry: 196, delay: '0s', size: 'md' as const },   // Top-Right (~+193, -86)
+  { angle: 26, rx: 215, ry: 196, delay: '1.2s', size: 'md' as const },  // Bottom-Right (~+193, +86)
+  { angle: 154, rx: 215, ry: 196, delay: '2.4s', size: 'md' as const }, // Bottom-Left (~-193, +86)
+  { angle: 206, rx: 215, ry: 196, delay: '0.8s', size: 'md' as const }, // Top-Left (~-193, -86)
+  { angle: 90, rx: 190, ry: 186, delay: '1.8s', size: 'sm' as const },  // Bottom-Center (0, +186)
+  { angle: 270, rx: 190, ry: 186, delay: '3s', size: 'sm' as const },   // Top-Center (0, -186)
 ];
 
 interface InteractiveGrowthOrbitProps {
@@ -76,6 +79,9 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
     return rawNodes.map((n, i) => {
       const layout = NODE_LAYOUT[i % NODE_LAYOUT.length];
       const IconComp = (n.icon && ICON_MAP[n.icon]) || DEFAULT_ICONS[i % DEFAULT_ICONS.length];
+      const rad = (layout.angle * Math.PI) / 180;
+      const x = Math.round(Math.cos(rad) * layout.rx);
+      const y = Math.round(Math.sin(rad) * layout.ry);
       return {
         id: n.id || `node-${i}`,
         label: n.label,
@@ -84,7 +90,10 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
         color: n.color || '#38bdf8',
         glow: `${n.color || '#38bdf8'}66`,
         angle: layout.angle,
-        distance: layout.distance,
+        rx: layout.rx,
+        ry: layout.ry,
+        x,
+        y,
         size: n.size || layout.size,
         delay: layout.delay,
       };
@@ -150,7 +159,7 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
         ref={containerRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="relative w-full max-w-[540px] h-[480px] lg:h-[520px] flex items-center justify-center select-none overflow-visible"
+        className="relative w-full max-w-[600px] h-[500px] xl:h-[520px] flex items-center justify-center select-none overflow-visible lg:scale-[0.9] xl:scale-100"
         style={{ perspective: 1000 }}
       >
         {/* ── 3D Tilting Stage ── */}
@@ -252,45 +261,35 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
           {/* ── DYNAMIC LASER BEAM (draws to hovered node) ── */}
           {hoveredNode && (
             <svg
+              viewBox="-300 -260 600 520"
               className="absolute inset-0 w-full h-full pointer-events-none z-15"
               style={{ transform: 'translateZ(20px)' }}
             >
-              {(() => {
-                const rad = (hoveredNode.angle * Math.PI) / 180;
-                const targetX = 250 + Math.cos(rad) * hoveredNode.distance;
-                const targetY = 250 + Math.sin(rad) * hoveredNode.distance;
-                return (
-                  <>
-                    <line
-                      x1="250"
-                      y1="250"
-                      x2={targetX}
-                      y2={targetY}
-                      stroke={hoveredNode.color}
-                      strokeWidth="2"
-                      strokeDasharray="4 4"
-                      className="animate-pulse"
-                      opacity="0.8"
-                    />
-                    <circle cx={targetX} cy={targetY} r="4" fill={hoveredNode.color} />
-                  </>
-                );
-              })()}
+              <line
+                x1="0"
+                y1="0"
+                x2={hoveredNode.x}
+                y2={hoveredNode.y}
+                stroke={hoveredNode.color}
+                strokeWidth="2"
+                strokeDasharray="4 4"
+                className="animate-pulse"
+                opacity="0.8"
+              />
+              <circle cx={hoveredNode.x} cy={hoveredNode.y} r="4" fill={hoveredNode.color} />
             </svg>
           )}
 
           {/* ── 3D FLOATING ORBITAL NODES ── */}
           {activeNodes.map((node) => {
-            const rad = (node.angle * Math.PI) / 180;
-            const x = Math.cos(rad) * node.distance;
-            const y = Math.sin(rad) * node.distance;
+            const { x, y } = node;
             const isHovered = hoveredNode?.id === node.id;
 
-            // Size presets
+            // Size presets bounded cleanly to avoid center/neighbor overlap
             const sizeClasses = {
-              sm: 'p-2 sm:p-2.5 min-w-[90px]',
-              md: 'p-2.5 sm:p-3 min-w-[110px]',
-              lg: 'p-3 sm:p-3.5 min-w-[130px]',
+              sm: 'p-2 sm:p-2.5 max-w-[205px]',
+              md: 'p-2.5 sm:p-3 max-w-[205px]',
+              lg: 'p-2.5 sm:p-3 max-w-[205px]',
             }[node.size];
 
             const IconComponent = node.icon;
@@ -301,14 +300,14 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
                 onMouseEnter={() => setHoveredNode(node)}
                 onMouseLeave={() => setHoveredNode(null)}
                 onClick={() => setIsModalOpen(true)}
-                className={`absolute cursor-pointer transition-all duration-300 group ${sizeClasses} rounded-2xl flex items-center gap-2.5 z-30`}
+                className={`absolute cursor-pointer transition-all duration-300 group ${sizeClasses} rounded-2xl flex items-center gap-2 z-30`}
                 style={{
                   transform: `translate3d(${x}px, ${y}px, ${isHovered ? '60px' : '20px'}) scale(${
-                    isHovered ? 1.15 : 1
+                    isHovered ? 1.1 : 1
                   })`,
                   background: isHovered
                     ? 'rgba(15, 28, 49, 0.95)'
-                    : 'rgba(15, 28, 49, 0.75)',
+                    : 'rgba(15, 28, 49, 0.78)',
                   border: `1px solid ${isHovered ? node.color : 'rgba(255, 255, 255, 0.12)'}`,
                   boxShadow: isHovered
                     ? `0 12px 30px ${node.glow}, 0 0 20px ${node.glow}`
@@ -331,13 +330,13 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
                 {/* Node Text Content */}
                 <div className="flex flex-col text-left pr-1 min-w-0">
                   <span
-                    className="font-bold text-white text-xs sm:text-[13px] tracking-tight leading-none group-hover:text-white transition-colors whitespace-nowrap"
+                    className="font-bold text-white text-xs sm:text-[12.5px] tracking-tight leading-none group-hover:text-white transition-colors truncate"
                     style={{ fontFamily: SYNE_FONT }}
                   >
                     {node.label}
                   </span>
                   <span
-                    className="text-[10px] sm:text-[11px] font-medium leading-tight mt-1 whitespace-nowrap"
+                    className="text-[10px] font-medium leading-tight mt-1 truncate"
                     style={{ color: node.color }}
                   >
                     {node.sub}

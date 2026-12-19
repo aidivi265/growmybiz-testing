@@ -221,7 +221,7 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
             >
               Proven work &amp; case studies.
             </h1>
-            <p className="text-white/50 text-base leading-relaxed mt-3 max-w-lg">
+            <p className="text-slate-300 text-base leading-relaxed mt-3 max-w-lg">
               Explore client engagements and technical frameworks engineered around conversion rate, brand equity, and business growth.
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
                     <button
                       type="button"
                       onClick={() => setActiveNiche('All')}
-                      className="text-[11px] text-white/50 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer"
                     >
                       <X size={11} /> Reset category
                     </button>
@@ -314,19 +314,19 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
             {/* ── Instant Keyword Search Bar ── */}
             <div className="pt-1 flex items-center justify-between gap-4 flex-wrap">
               <div className="relative flex-1 min-w-[240px] max-w-md">
-                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none" />
+                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search case studies, clients, technologies..."
-                  className="w-full bg-white/[0.06] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/15 focus:border-[#477BDB] rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-white/40 outline-none transition-all font-sans"
+                  className="w-full bg-white/[0.06] hover:bg-white/[0.08] focus:bg-white/[0.1] border border-white/15 focus:border-[#477BDB] rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-400 outline-none transition-all font-sans"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-white/40 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-300 hover:text-white"
                   >
                     <X size={12} />
                   </button>

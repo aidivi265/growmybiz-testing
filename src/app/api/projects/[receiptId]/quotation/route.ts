@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
-import { getProjectByReceiptId, saveProject, generateDefaultQuotation } from '@/lib/projectStore';
+import {
+  getProjectByReceiptId,
+  saveProject,
+  generateDefaultQuotation,
+  sanitizeProjectResponse,
+} from '@/lib/projectStore';
 
 async function checkAuth(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -57,7 +62,7 @@ export async function POST(
     return NextResponse.json({
       success: true,
       message: body.publishLive ? 'Quotation is now live on client portal!' : 'Quotation draft saved.',
-      project,
+      project: sanitizeProjectResponse(project),
     });
   } catch (error: any) {
     console.error('Error updating quotation:', error);

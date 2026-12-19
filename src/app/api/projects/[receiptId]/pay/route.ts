@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { verifySessionToken, ADMIN_COOKIE_NAME } from '@/lib/adminAuth';
-import { getProjectByReceiptId, recordMilestonePayment, verifyProjectAuthorization } from '@/lib/projectStore';
+import {
+  getProjectByReceiptId,
+  recordMilestonePayment,
+  verifyProjectAuthorization,
+  sanitizeProjectResponse,
+} from '@/lib/projectStore';
 import { checkRateLimit } from '@/lib/rateLimit';
 
 async function checkAdminAuth(): Promise<boolean> {
@@ -40,12 +45,11 @@ export async function POST(
     // 2. Authorization Check
     const isAdmin = await checkAdminAuth();
     const clientToken = request.headers.get('x-client-token') || body.token;
-    const clientEmail = body.email;
-    const isAuthorized = verifyProjectAuthorization(project, clientToken, clientEmail, isAdmin);
+    const isAuthorized = verifyProjectAuthorization(project, clientToken, isAdmin);
 
     if (!isAuthorized) {
       return NextResponse.json(
-        { error: 'Unauthorized. Client verification required to process milestone settlement.' },
+        { error: 'Unauthorized. Valid client access token required to process milestone settlement.' },
         { status: 403 }
       );
     }
@@ -80,7 +84,7 @@ export async function POST(
       mode: 'SIMULATION_DEMO_ONLY',
       disclaimer: 'TEST PAYMENT SIMULATION ONLY. NO REAL MONEY CHARGED.',
       message: `Milestone ${milestoneNumber} simulated payment verified. Official slip unlocked!`,
-      project: updated,
+      project: sanitizeProjectResponse(updated),
       slipId: milestonePaid?.receiptSlipId,
     });
   } catch (error: any) {

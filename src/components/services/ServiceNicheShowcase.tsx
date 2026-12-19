@@ -112,7 +112,7 @@ export default function ServiceNicheShowcase({
               Proven across specific verticals.
             </span>
           </h2>
-          <p className="text-white/50 text-sm mt-3 leading-relaxed">
+          <p className="text-slate-300 text-sm mt-3 leading-relaxed">
             Every vertical requires specific user journeys, conversion cues, and architectural standards.
             Explore our delivered work and capabilities across proven sectors.
           </p>
@@ -210,7 +210,7 @@ export default function ServiceNicheShowcase({
                 >
                   {item.title}
                 </h3>
-                <p className="text-white/50 text-xs leading-relaxed line-clamp-2 mb-4 flex-1">
+                <p className="text-slate-300 text-xs leading-relaxed line-clamp-2 mb-4 flex-1">
                   {item.challenge || item.solution}
                 </p>
 
@@ -246,7 +246,7 @@ export default function ServiceNicheShowcase({
         <div className="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <p className="text-white font-semibold text-sm">Need a custom solution for your vertical?</p>
-            <p className="text-white/40 text-xs mt-0.5">We engineer bespoke platforms tailored to your business model.</p>
+            <p className="text-slate-300 text-xs mt-0.5">We engineer bespoke platforms tailored to your business model.</p>
           </div>
           <Link
             href="/contact"

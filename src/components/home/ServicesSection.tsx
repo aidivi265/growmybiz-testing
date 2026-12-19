@@ -129,7 +129,7 @@ export default function ServicesSection({ services: propServices }: ServicesSect
                       {aiChip}
                     </span>
                     <span
-                      className="font-mono text-xs text-white/30 font-bold select-none"
+                      className="font-mono text-xs text-slate-400 font-bold select-none"
                     >
                       {String(i + 1).padStart(2, '0')}
                     </span>

@@ -39,6 +39,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState('');
   const [preferredTime, setPreferredTime] = useState('Morning (10 AM - 1 PM)');
   const [submitted, setSubmitted] = useState(false);
@@ -149,6 +150,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
       setError('Connection issue. Please message us directly on WhatsApp.');
     } finally {
       setLoading(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   };
 
@@ -290,7 +292,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
               loading="lazy"
             />
 
-            <div className="shrink-0 p-2 sm:p-2.5 bg-black/60 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50 px-3">
+            <div className="shrink-0 p-2 sm:p-2.5 bg-black/60 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300 px-3">
               <span>Automated Google Meet invite generated on booking</span>
               <a
                 href={embedUrl!}
@@ -352,7 +354,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
 
                 <div>
                   <label className="block text-xs font-medium text-white/80 mb-1">
-                    Email Address <span className="text-white/40 font-normal">(for calendar invite & proposal)</span>
+                    Email Address <span className="text-slate-300 font-normal">(for calendar invite & proposal)</span>
                   </label>
                   <input
                     type="email"
@@ -401,6 +403,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
                 {/* Cloudflare Turnstile Bot Protection */}
                 <TurnstileWidget
                   action="schedule_call_modal"
+                  resetKey={turnstileResetKey}
                   theme="dark"
                   size="compact"
                   onVerify={(token) => setTurnstileToken(token)}

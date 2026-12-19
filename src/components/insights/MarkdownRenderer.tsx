@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { sanitizeSafeHref, sanitizeSafeImageSrc } from '@/lib/sanitizer';
 import { Info, Lightbulb, AlertTriangle, CheckCircle2, Square, CheckSquare } from 'lucide-react';
 import { SYNE_FONT } from '@/lib/fonts';
 import CodeBlock from './CodeBlock';
@@ -41,40 +42,48 @@ export function renderInline(text: string): React.ReactNode {
 
     if (imgSrc) {
       // 1. Inline Image
-      tokens.push(
-        <img
-          key={tokenKey++}
-          src={imgSrc}
-          alt={imgAlt || 'Image'}
-          title={imgTitle || imgAlt || undefined}
-          loading="lazy"
-          className="inline-block max-h-12 rounded-lg mx-1 align-middle border border-[#E2E8F0] shadow-2xs hover:scale-105 transition-transform"
-        />
-      );
+      const safeImgSrc = sanitizeSafeImageSrc(imgSrc);
+      if (safeImgSrc) {
+        tokens.push(
+          <img
+            key={tokenKey++}
+            src={safeImgSrc}
+            alt={imgAlt || 'Image'}
+            title={imgTitle || imgAlt || undefined}
+            loading="lazy"
+            className="inline-block max-h-12 rounded-lg mx-1 align-middle border border-[#E2E8F0] shadow-2xs hover:scale-105 transition-transform"
+          />
+        );
+      }
     } else if (linkLabel && linkHref) {
       // 2. Link
-      const isInternal = linkHref.startsWith('/') || linkHref.startsWith('#');
-      tokens.push(
-        isInternal ? (
-          <Link
-            key={tokenKey++}
-            href={linkHref}
-            className="text-[#477BDB] font-semibold hover:underline transition-colors"
-          >
-            {linkLabel}
-          </Link>
-        ) : (
-          <a
-            key={tokenKey++}
-            href={linkHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#477BDB] font-semibold hover:underline inline-flex items-center gap-0.5"
-          >
-            {linkLabel}
-          </a>
-        )
-      );
+      const safeHref = sanitizeSafeHref(linkHref);
+      if (!safeHref) {
+        tokens.push(<span key={tokenKey++}>{linkLabel}</span>);
+      } else {
+        const isInternal = safeHref.startsWith('/') || safeHref.startsWith('#');
+        tokens.push(
+          isInternal ? (
+            <Link
+              key={tokenKey++}
+              href={safeHref}
+              className="text-[#477BDB] font-semibold hover:underline transition-colors"
+            >
+              {linkLabel}
+            </Link>
+          ) : (
+            <a
+              key={tokenKey++}
+              href={safeHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#477BDB] font-semibold hover:underline inline-flex items-center gap-0.5"
+            >
+              {linkLabel}
+            </a>
+          )
+        );
+      }
     } else if (boldText) {
       // 3. Bold
       tokens.push(
@@ -440,7 +449,9 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
             );
 
           // 3. Standalone Figures / Images
-          case 'image':
+          case 'image': {
+            const safeFigureSrc = sanitizeSafeImageSrc(block.imgSrc);
+            if (!safeFigureSrc) return null;
             return (
               <figure
                 key={index}
@@ -448,7 +459,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
               >
                 <div className="relative w-full overflow-hidden flex items-center justify-center bg-slate-50">
                   <img
-                    src={block.imgSrc}
+                    src={safeFigureSrc}
                     alt={block.imgAlt || 'Blog illustration'}
                     loading="lazy"
                     className="w-full h-auto object-cover max-h-[550px] mx-auto transition-transform duration-300 hover:scale-[1.01]"
@@ -461,6 +472,7 @@ export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
                 )}
               </figure>
             );
+          }
 
           // 4. Headings
           case 'heading': {

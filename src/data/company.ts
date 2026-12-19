@@ -7,7 +7,7 @@ export const teamMembers: TeamMember[] = [
     name: 'Divyansh Gupta',
     role: 'Founder, CEO & CTO',
     bio: 'Passionate about building digital solutions, helping businesses grow and turning ideas into reality. Specialized in full-stack web platforms, conversion funnels, and modern AI automation.',
-    avatar: 'https://cswpwcmtjzutuownuvez.supabase.co/storage/v1/object/public/growmybizz-media/uploads/1793247001414_latest.jpg',
+    avatar: 'https://yklivkbyrbbmnltlmawk.supabase.co/storage/v1/object/public/growmybizz-media/uploads/1793247001414_latest.jpg',
     linkedin: 'https://linkedin.com/in/growmybiz24',
     instagram: 'https://instagram.com/growmybiz24',
     showLinkedin: true,

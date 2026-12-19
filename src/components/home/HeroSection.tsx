@@ -94,8 +94,8 @@ export default function HeroSection({
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col lg:flex-row lg:items-center gap-0 min-h-[calc(100svh-64px)] py-8 lg:py-0">
 
-          {/* ── LEFT (Full width on mobile, 55% split on desktop) ── */}
-          <div className="flex-1 flex flex-col justify-center w-full lg:max-w-[620px] pt-4 pb-8 sm:pt-8 sm:pb-10 lg:py-0 lg:pr-14">
+          {/* ── LEFT (Full width on mobile, split on desktop) ── */}
+          <div className="flex-1 flex flex-col justify-center w-full lg:max-w-[560px] pt-4 pb-8 sm:pt-8 sm:pb-10 lg:py-0 lg:pr-10">
 
             {/* Slide badge */}
             <div className={`mb-5 sm:mb-6 flex items-center gap-2.5 transition-all duration-300 ${fading ? 'opacity-0 -translate-y-1' : 'opacity-100 translate-y-0'}`}>

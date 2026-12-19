@@ -34,12 +34,13 @@ export default async function PrivacyPolicyPage() {
           />
           <div className="mt-5">
             <h1 className="text-3xl lg:text-4xl font-bold text-white">Privacy Policy</h1>
-            <p className="text-white/40 text-sm mt-2">Last updated: January 15, 2025</p>
+            <p className="text-slate-300 text-sm mt-2">Last updated: January 15, 2025</p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div className="bg-white min-h-[55vh]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <LegalDocView slug="privacy-policy" defaultTitle="Privacy Policy">
         <div className="prose-legal space-y-8">
           <LegalSection title="1. Who we are">
@@ -81,11 +82,11 @@ export default async function PrivacyPolicyPage() {
           </LegalSection>
 
           <LegalSection title="6. Third-party services">
-            <p>Our website may use third-party services including analytics providers and hosting platforms. These services have their own privacy policies and data practices. We will update this section when specific services are implemented.</p>
+            <p>To deliver a fast, secure and reliable website experience, we use trusted third-party infrastructure and service providers, including Vercel (application hosting and edge delivery), Supabase (cloud database and asset storage), Cloudflare Turnstile (bot and spam verification), Resend (transactional email delivery), and Google Analytics / Vercel Analytics (aggregated usage measurement where enabled). Each provider processes data in accordance with its own privacy policy and security commitments.</p>
           </LegalSection>
 
           <LegalSection title="7. Cookies">
-            <p>This website may use cookies for analytics and functionality. Details of cookies used will be provided in a cookie notice when the website is live. You can manage cookie preferences through your browser settings.</p>
+            <p>This website uses essential cookies and similar storage mechanisms for security, preferences and aggregated analytics. For details of cookie categories and how to manage or disable them in your browser, please see our <a href="/legal/cookie-policy" className="text-[#477BDB] hover:underline">Cookie Policy</a>.</p>
           </LegalSection>
 
           <LegalSection title="8. Your rights">
@@ -113,6 +114,7 @@ export default async function PrivacyPolicyPage() {
           </LegalSection>
         </div>
         </LegalDocView>
+        </div>
       </div>
     </>
   );

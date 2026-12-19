@@ -15,9 +15,45 @@ interface TurnstileVerifyResponse {
   cdata?: string;
 }
 
+export interface TurnstileVerifyOptions {
+  allowedActions?: string[];
+}
+
+function getExpectedHostnames(): Set<string> {
+  const configured = (process.env.TURNSTILE_HOSTNAMES || '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (configured.length > 0) {
+    if (process.env.NODE_ENV === 'production') {
+      return new Set(configured.filter((h) => h !== 'localhost' && h !== '127.0.0.1'));
+    }
+    return new Set(configured);
+  }
+
+  const defaults = [
+    'growmybiz24.com',
+    'www.growmybiz24.com',
+    'growmybizz.vercel.app',
+    'growmybiz24-divyanshguptatechin.vercel.app',
+  ];
+  if (process.env.VERCEL_URL) {
+    defaults.push(process.env.VERCEL_URL.trim().toLowerCase());
+  }
+  if (process.env.VERCEL_BRANCH_URL) {
+    defaults.push(process.env.VERCEL_BRANCH_URL.trim().toLowerCase());
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    defaults.push('localhost', '127.0.0.1');
+  }
+  return new Set(defaults.filter(Boolean));
+}
+
 export async function verifyTurnstileToken(
   token?: string | null,
-  remoteIp?: string
+  remoteIp?: string,
+  options?: TurnstileVerifyOptions
 ): Promise<{ success: boolean; error?: string }> {
   const secretKey =
     process.env.TURNSTILE_SECRET_KEY ||
@@ -36,7 +72,12 @@ export async function verifyTurnstileToken(
     return { success: true };
   }
 
-  if (!token || typeof token !== 'string' || token.trim().length === 0) {
+  if (
+    !token ||
+    typeof token !== 'string' ||
+    token.trim().length === 0 ||
+    token.length > 2048
+  ) {
     // If running in development without a token, allow test pass
     if (process.env.NODE_ENV !== 'production') {
       return { success: true };
@@ -56,7 +97,7 @@ export async function verifyTurnstileToken(
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout budget
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout budget
 
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -78,6 +119,30 @@ export async function verifyTurnstileToken(
     const data: TurnstileVerifyResponse = await res.json();
 
     if (data.success) {
+      if (
+        options?.allowedActions?.length &&
+        data.action &&
+        !options.allowedActions.includes(data.action)
+      ) {
+        console.warn('[SECURITY] Turnstile action mismatch:', data.action);
+        return {
+          success: false,
+          error: 'Bot verification action mismatch. Please reload and try again.',
+        };
+      }
+
+      if (process.env.TURNSTILE_SECRET_KEY && data.hostname) {
+        const expectedHostnames = getExpectedHostnames();
+        const host = data.hostname.trim().toLowerCase();
+        if (expectedHostnames.size > 0 && !expectedHostnames.has(host)) {
+          console.warn('[SECURITY] Turnstile hostname mismatch:', host);
+          return {
+            success: false,
+            error: 'Bot verification hostname mismatch. Please reload and try again.',
+          };
+        }
+      }
+
       return { success: true };
     }
 
@@ -93,7 +158,14 @@ export async function verifyTurnstileToken(
       console.error('[SECURITY] Error contacting Turnstile siteverify:', err);
     }
 
-    // Fail open in case of network anomaly so legitimate clients are never blocked
+    // Fail closed once TURNSTILE_SECRET_KEY is configured in production
+    if (process.env.NODE_ENV === 'production' && process.env.TURNSTILE_SECRET_KEY) {
+      return {
+        success: false,
+        error: 'Security verification service temporarily unavailable. Please try again.',
+      };
+    }
+
     return { success: true };
   }
 }

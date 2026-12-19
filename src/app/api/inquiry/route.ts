@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabaseServer';
 import { sanitizeString, escapeHtml, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { sendLeadNotificationEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -35,7 +36,9 @@ export async function POST(request: Request) {
 
     // 3. Cloudflare Turnstile Bot Verification
     const clientToken = turnstileToken || request.headers.get('cf-turnstile-response');
-    const botCheck = await verifyTurnstileToken(clientToken, ip);
+    const botCheck = await verifyTurnstileToken(clientToken, ip, {
+      allowedActions: ['quick_inquiry_modal'],
+    });
     if (!botCheck.success) {
       return NextResponse.json(
         { error: botCheck.error || 'Bot verification failed. Please complete the security check.' },
@@ -90,6 +93,20 @@ export async function POST(request: Request) {
       `Hi Growmybiz24 team! I have a quick inquiry.\n\n👤 Name: ${cleanName}\n🛠️ Service: ${cleanService}\n💬 Message: ${cleanMessage.slice(0, 150)}`
     );
     const whatsappActionUrl = `https://wa.me/${adminWhatsApp.length === 10 ? '91' + adminWhatsApp : adminWhatsApp}?text=${clientText}`;
+
+    await sendLeadNotificationEmail({
+      sourceLabel: 'Quick Web Inquiry',
+      subject: `⚡ Quick Inquiry: ${cleanName} (${cleanService})`,
+      name: cleanName,
+      email: cleanEmail || undefined,
+      phone: cleanPhone,
+      company: 'Quick Web Inquiry',
+      service: cleanService,
+      budget: 'Undisclosed',
+      timeline: 'Immediate Discussion',
+      summary: cleanMessage,
+      whatsappUrl: whatsappActionUrl,
+    });
 
     return NextResponse.json({
       success: true,

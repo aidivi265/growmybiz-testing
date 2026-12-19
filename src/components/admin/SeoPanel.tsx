@@ -292,7 +292,7 @@ export default function SeoPanel() {
                 <div>
                   <MediaUploadInput
                     label="Social Share Image (OpenGraph / Twitter Card 1200x630)"
-                    value={currentRoute.og_image || '/og-image.jpg'}
+                    value={currentRoute.og_image || '/brand-logo-white-bg.png'}
                     onChange={(url) => handleFieldChange('og_image', url)}
                     helperText="Recommended dimension: 1200x630px. PNG, JPG or WebP."
                   />

@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabaseServer';
 import { sanitizeString, isValidEmail, sanitizePhone } from '@/lib/sanitizer';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { verifyTurnstileToken } from '@/lib/turnstile';
+import { sendLeadNotificationEmail } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -40,7 +41,9 @@ export async function POST(request: Request) {
 
     // 3. Bot Protection via Cloudflare Turnstile
     const clientToken = turnstileToken || request.headers.get('cf-turnstile-response');
-    const botCheck = await verifyTurnstileToken(clientToken, ip);
+    const botCheck = await verifyTurnstileToken(clientToken, ip, {
+      allowedActions: ['project_estimator'],
+    });
     if (!botCheck.success) {
       return NextResponse.json(
         { error: botCheck.error || 'Security verification failed. Please check the captcha.' },
@@ -146,6 +149,20 @@ export async function POST(request: Request) {
     );
 
     const whatsappUrl = `https://wa.me/${clientWaNumber}?text=${waText}`;
+
+    await sendLeadNotificationEmail({
+      sourceLabel: 'Project Estimator Quote',
+      subject: `📊 Estimator Quote (${quoteId}): ${cleanName}`,
+      name: cleanName,
+      email: cleanEmail || undefined,
+      phone: cleanPhone,
+      company: cleanCompany || 'Individual / Startup',
+      service: `[${quoteId}] ${platformTitle} (${tierTitle})`,
+      budget: budgetFormatted,
+      timeline: timelineTitle,
+      summary: fullMessage,
+      whatsappUrl,
+    });
 
     return NextResponse.json({
       success: true,

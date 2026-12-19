@@ -164,7 +164,7 @@ export default function EstimatorPanel() {
             </span>
           </div>
           <p className="text-xs text-white/50 mt-1">
-            Configure INR (?) base prices, design tier multipliers, and modular add-on rates live on the public calculator.
+            Configure INR (₹) base prices, design tier multipliers, and modular add-on rates live on the public calculator.
           </p>
         </div>
 

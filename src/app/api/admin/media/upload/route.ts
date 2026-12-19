@@ -43,10 +43,29 @@ export async function POST(request: Request) {
       ico: 'image/x-icon',
     };
 
-    const contentType = mimeMap[extension] || (file.type && file.type.startsWith('image/') ? file.type : 'image/png');
+    const contentType = Object.prototype.hasOwnProperty.call(mimeMap, extension)
+      ? mimeMap[extension]
+      : null;
+    if (!contentType) {
+      return NextResponse.json(
+        { error: `Unsupported file extension ".${extension}".` },
+        { status: 400 }
+      );
+    }
 
     // 5. Upload to Supabase Storage Bucket ('growmybizz-media')
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (extension === 'svg') {
+      const svgText = buffer.toString('utf8');
+      const unsafeSvgPattern =
+        /<\s*(?:script|foreignObject|iframe|object|embed)\b|\son[a-z]+\s*=|(?:javascript|vbscript):|data\s*:\s*text\/html/i;
+      if (!svgText.includes('<svg') || unsafeSvgPattern.test(svgText)) {
+        return NextResponse.json(
+          { error: 'SVG contains disallowed executable or active scripting content.' },
+          { status: 400 }
+        );
+      }
+    }
 
     let { error: uploadError } = await supabaseAdmin.storage
       .from('growmybizz-media')

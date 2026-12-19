@@ -45,6 +45,7 @@ export default function WebsiteAuditClient() {
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const [scanStepIndex, setScanStepIndex] = useState(0);
@@ -129,6 +130,7 @@ export default function WebsiteAuditClient() {
       setErrorMessage(err.message || 'Audit failed. Please check the domain and try again.');
     } finally {
       setLoading(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   };
 
@@ -191,7 +193,7 @@ export default function WebsiteAuditClient() {
                   Website Address / URL <span className="text-emerald-400">*</span>
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-300">
                     <Globe size={16} />
                   </div>
                   <input
@@ -236,7 +238,7 @@ export default function WebsiteAuditClient() {
 
               {/* Cloudflare Turnstile */}
               <div className="pt-2">
-                <TurnstileWidget onVerify={setTurnstileToken} theme="dark" />
+                <TurnstileWidget action="website_audit" resetKey={turnstileResetKey} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken('')} theme="dark" />
               </div>
 
               {/* Submit Button */}
@@ -248,7 +250,7 @@ export default function WebsiteAuditClient() {
                 <span>Audit My Website Now (100% Free)</span>
               </button>
 
-              <div className="flex items-center justify-center gap-6 pt-3 text-[11px] text-white/40">
+              <div className="flex items-center justify-center gap-6 pt-3 text-[11px] text-slate-300">
                 <span className="flex items-center gap-1.5">
                   <Check size={12} className="text-emerald-400" />
                   Instant Live Analysis
@@ -313,7 +315,7 @@ export default function WebsiteAuditClient() {
                       Live Snapshot
                     </span>
                   </div>
-                  <div className="text-[11px] text-white/40 truncate max-w-md">{auditReport.url}</div>
+                  <div className="text-[11px] text-slate-300 truncate max-w-md">{auditReport.url}</div>
                 </div>
               </div>
 
@@ -342,7 +344,7 @@ export default function WebsiteAuditClient() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
               {/* Overall Score Card */}
               <div className="md:col-span-4 p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-white/[0.05] to-black/80 border border-white/10 flex flex-col items-center justify-center text-center relative overflow-hidden shadow-xl">
-                <div className="text-xs uppercase font-mono tracking-wider text-white/40 mb-3">
+                <div className="text-xs uppercase font-mono tracking-wider text-slate-300 mb-3">
                   Overall Health Score
                 </div>
 
@@ -377,7 +379,7 @@ export default function WebsiteAuditClient() {
                     <span className="text-4xl font-extrabold font-mono text-white">
                       {auditReport.overallScore}
                     </span>
-                    <span className="text-[11px] font-mono text-white/40">/ 100</span>
+                    <span className="text-[11px] font-mono text-slate-300">/ 100</span>
                   </div>
                 </div>
 
@@ -392,7 +394,7 @@ export default function WebsiteAuditClient() {
                   </span>
                 </div>
 
-                <p className="text-xs text-white/50 mt-3">
+                <p className="text-xs text-slate-300 mt-3">
                   {auditReport.overallScore >= 80
                     ? 'Solid digital foundation with conversion lift upside.'
                     : auditReport.overallScore >= 60
@@ -415,10 +417,10 @@ export default function WebsiteAuditClient() {
                         {auditReport.speedScore}/100
                       </span>
                     </div>
-                    <p className="text-[11px] text-white/50">Initial server response & payload weight.</p>
+                    <p className="text-[11px] text-slate-300">Initial server response & payload weight.</p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/40">TTFB:</span>
+                    <span className="text-slate-300">TTFB:</span>
                     <span className="font-bold text-white">{auditReport.metrics.ttfbMs}ms</span>
                   </div>
                 </div>
@@ -435,10 +437,10 @@ export default function WebsiteAuditClient() {
                         {auditReport.seoScore}/100
                       </span>
                     </div>
-                    <p className="text-[11px] text-white/50">Meta tags, H1 structure & indexing readiness.</p>
+                    <p className="text-[11px] text-slate-300">Meta tags, H1 structure & indexing readiness.</p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/40">H1 Elements:</span>
+                    <span className="text-slate-300">H1 Elements:</span>
                     <span className="font-bold text-white">{auditReport.metrics.h1Count}</span>
                   </div>
                 </div>
@@ -455,10 +457,10 @@ export default function WebsiteAuditClient() {
                         {auditReport.mobileScore}/100
                       </span>
                     </div>
-                    <p className="text-[11px] text-white/50">Smartphone layout scaling & accessibility.</p>
+                    <p className="text-[11px] text-slate-300">Smartphone layout scaling & accessibility.</p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/40">Viewport Tag:</span>
+                    <span className="text-slate-300">Viewport Tag:</span>
                     <span className={`font-bold ${auditReport.metrics.hasViewport ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {auditReport.metrics.hasViewport ? 'Configured' : 'Missing'}
                     </span>
@@ -477,10 +479,10 @@ export default function WebsiteAuditClient() {
                         {auditReport.securityScore}/100
                       </span>
                     </div>
-                    <p className="text-[11px] text-white/50">HTTPS certificate & HTTP security headers.</p>
+                    <p className="text-[11px] text-slate-300">HTTPS certificate & HTTP security headers.</p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/40">SSL / HTTPS:</span>
+                    <span className="text-slate-300">SSL / HTTPS:</span>
                     <span className={`font-bold ${auditReport.metrics.hasHttps ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {auditReport.metrics.hasHttps ? 'Active' : 'Insecure'}
                     </span>
@@ -555,7 +557,7 @@ export default function WebsiteAuditClient() {
                     type="button"
                     onClick={() => setFilterType('all')}
                     className={`px-3 py-1 rounded-lg font-medium transition-colors cursor-pointer ${
-                      filterType === 'all' ? 'bg-white/15 text-white' : 'text-white/50 hover:text-white'
+                      filterType === 'all' ? 'bg-white/15 text-white' : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     All ({auditReport.issues.length})
@@ -612,11 +614,11 @@ export default function WebsiteAuditClient() {
                             <span className="text-xs sm:text-sm font-semibold text-white block truncate">
                               {issue.title}
                             </span>
-                            <span className="text-[10px] uppercase font-mono text-white/40">{issue.pillar}</span>
+                            <span className="text-[10px] uppercase font-mono text-slate-300">{issue.pillar}</span>
                           </div>
                         </div>
 
-                        {isExpanded ? <ChevronUp size={16} className="text-white/40" /> : <ChevronDown size={16} className="text-white/40" />}
+                        {isExpanded ? <ChevronUp size={16} className="text-slate-300" /> : <ChevronDown size={16} className="text-slate-300" />}
                       </button>
 
                       {isExpanded && (

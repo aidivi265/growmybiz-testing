@@ -22,6 +22,7 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   if (!isOpen) return null;
 
@@ -72,6 +73,7 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
       setError('Network error. Please try again or message us directly.');
     } finally {
       setSubmitting(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   };
 
@@ -200,6 +202,7 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
                             {/* Cloudflare Turnstile Bot Protection */}
               <TurnstileWidget
                 action="quick_inquiry_modal"
+                resetKey={turnstileResetKey}
                 size="compact"
                 onVerify={(token) => setTurnstileToken(token)}
                 onExpire={() => setTurnstileToken('')}

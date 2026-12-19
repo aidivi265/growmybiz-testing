@@ -162,6 +162,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
   const [clientCompany, setClientCompany] = useState('');
   const [clientNotes, setClientNotes] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -309,6 +310,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
       setFormError(err.message || 'Something went wrong. Please try again or message us on WhatsApp.');
     } finally {
       setFormSubmitting(false);
+      setTurnstileResetKey((k) => k + 1);
     }
   };
 
@@ -354,7 +356,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
 
           {/* Currency Toggle Switch */}
           <div className="mt-6">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-cyan-300">???? India Pricing (INR ?)</span>
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-cyan-300">🇮🇳 India Pricing (INR ₹)</span>
           </div>
         </div>
 
@@ -381,7 +383,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
               {/* Quote Reference Box */}
               <div className="p-4 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between max-w-sm mx-auto">
                 <div>
-                  <div className="text-[10px] uppercase font-mono text-white/40">Quotation Reference</div>
+                  <div className="text-[10px] uppercase font-mono text-slate-300">Quotation Reference</div>
                   <div className="text-lg font-mono font-bold text-emerald-400">{quoteSuccess.quoteId}</div>
                 </div>
                 <button
@@ -397,15 +399,15 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
               {/* Scope Summary Card */}
               <div className="p-5 rounded-xl bg-white/[0.02] border border-white/10 text-left space-y-3 mt-4">
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-xs text-white/50">Selected Platform</span>
+                  <span className="text-xs text-slate-300">Selected Platform</span>
                   <span className="text-xs font-semibold text-white">{activePlatform.title}</span>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-xs text-white/50">Design Tier</span>
+                  <span className="text-xs text-slate-300">Design Tier</span>
                   <span className="text-xs font-semibold text-white">{activeTier.title}</span>
                 </div>
                 <div className="flex justify-between items-center pb-2 border-b border-white/10">
-                  <span className="text-xs text-white/50">Estimated Timeline</span>
+                  <span className="text-xs text-slate-300">Estimated Timeline</span>
                   <span className="text-xs font-semibold text-white">{activeTimeline.title} ({totalWeeksMin}–{totalWeeksMax} Wks)</span>
                 </div>
                 <div className="flex justify-between items-center pt-1">
@@ -440,7 +442,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                 </button>
               </div>
 
-              <div className="pt-4 flex items-center justify-center gap-4 text-xs text-white/40">
+              <div className="pt-4 flex items-center justify-center gap-4 text-xs text-slate-300">
                 <Link
                   href={`/start-project?quote=${quoteSuccess.quoteId}`}
                   className="text-white hover:text-emerald-400 underline underline-offset-4 flex items-center gap-1"
@@ -481,7 +483,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                         ? 'bg-[#477BDB] text-white shadow-md shadow-blue-900/30'
                         : currentStep > s.step
                         ? 'text-emerald-400 bg-emerald-500/10'
-                        : 'text-white/40 hover:text-white/70'
+                        : 'text-slate-300 hover:text-white/70'
                     }`}
                   >
                     <span>{s.label}</span>
@@ -498,7 +500,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                       <span className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">1</span>
                       Choose Your Core Service Category
                     </h2>
-                    <p className="text-xs text-white/50 mt-1">
+                    <p className="text-xs text-slate-300 mt-1">
                       Growmybiz24 specializes across 6 primary digital domains. Pick the domain matching your primary initiative.
                     </p>
                   </div>
@@ -520,11 +522,11 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                         >
                           <DynamicIcon
                             name={cat.icon}
-                            className={`w-5 h-5 mb-2 ${isSelected ? 'text-[#477BDB]' : 'text-white/40'}`}
+                            className={`w-5 h-5 mb-2 ${isSelected ? 'text-[#477BDB]' : 'text-slate-300'}`}
                           />
                           <div>
                             <div className="text-xs font-bold leading-snug">{cat.title}</div>
-                            <div className="text-[10px] text-white/40 line-clamp-1 mt-0.5">{cat.platforms.length} Platform Options</div>
+                            <div className="text-[10px] text-slate-300 line-clamp-1 mt-0.5">{cat.platforms.length} Platform Options</div>
                           </div>
                         </button>
                       );
@@ -564,13 +566,13 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                                   {plat.title}
                                 </span>
                               </div>
-                              <p className="text-[11px] text-white/50 leading-relaxed mb-3">
+                              <p className="text-[11px] text-slate-300 leading-relaxed mb-3">
                                 {plat.description}
                               </p>
                             </div>
 
                             <div className="flex items-center justify-between pt-2 border-t border-white/5 text-xs font-mono">
-                              <span className="text-white/40">Base from</span>
+                              <span className="text-slate-300">Base from</span>
                               <span className="font-bold text-emerald-400">
                                 {currencySymbol}{price.toLocaleString('en-IN')}
                               </span>
@@ -603,7 +605,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                       <span className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">2</span>
                       Select Your Design & Architecture Fidelity
                     </h2>
-                    <p className="text-xs text-white/50 mt-1">
+                    <p className="text-xs text-slate-300 mt-1">
                       Choose the level of visual polish, custom illustration, and design system fidelity your brand requires.
                     </p>
                   </div>
@@ -640,7 +642,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-white/50 mt-1 leading-relaxed">{tier.description}</p>
+                              <p className="text-xs text-slate-300 mt-1 leading-relaxed">{tier.description}</p>
                             </div>
                           </div>
 
@@ -648,7 +650,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                             <div className="text-xs font-mono font-bold text-emerald-400">
                               {addPrice === 0 ? 'Included' : `+${currencySymbol}${addPrice.toLocaleString('en-IN')}`}
                             </div>
-                            <div className="text-[10px] font-mono text-white/40 mt-0.5">
+                            <div className="text-[10px] font-mono text-slate-300 mt-0.5">
                               {tier.multiplier === 1.0 ? '1.0x baseline' : `${tier.multiplier}x polish factor`}
                             </div>
                           </div>
@@ -687,7 +689,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                       <span className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">3</span>
                       Add Modular Features & Integrations
                     </h2>
-                    <p className="text-xs text-white/50 mt-1">
+                    <p className="text-xs text-slate-300 mt-1">
                       Pick any functional capabilities you need built into your solution. Select as many as applicable.
                     </p>
                   </div>
@@ -722,7 +724,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                                 +{currencySymbol}{price.toLocaleString('en-IN')}
                               </span>
                             </div>
-                            <p className="text-[11px] text-white/50 leading-relaxed line-clamp-2">
+                            <p className="text-[11px] text-slate-300 leading-relaxed line-clamp-2">
                               {feat.description}
                             </p>
                           </div>
@@ -761,7 +763,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                       <span className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs">4</span>
                       Delivery Pace & Target Timeline
                     </h2>
-                    <p className="text-xs text-white/50 mt-1">
+                    <p className="text-xs text-slate-300 mt-1">
                       Choose your preferred speed. Rush launches require dedicated parallel sprint engineers.
                     </p>
                   </div>
@@ -797,13 +799,13 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-white/50 mt-1">{time.description}</p>
+                              <p className="text-xs text-slate-300 mt-1">{time.description}</p>
                             </div>
                           </div>
 
                           <div className="text-right shrink-0">
                             <div className="text-sm font-mono font-bold text-white">{time.durationLabel}</div>
-                            <div className="text-[10px] text-white/40 font-mono mt-0.5">{time.multiplier}x rate</div>
+                            <div className="text-[10px] text-slate-300 font-mono mt-0.5">{time.multiplier}x rate</div>
                           </div>
                         </button>
                       );
@@ -840,7 +842,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                       <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">5</span>
                       Lock in Your Estimate & Get Official Quotation
                     </h2>
-                    <p className="text-xs text-white/50 mt-1">
+                    <p className="text-xs text-slate-300 mt-1">
                       Provide your details to register this scope with Growmybiz24 leadership. We will generate your official quotation reference immediately.
                     </p>
                   </div>
@@ -928,7 +930,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
 
                     {/* Cloudflare Turnstile */}
                     <div className="pt-2">
-                      <TurnstileWidget onVerify={setTurnstileToken} theme="dark" />
+                      <TurnstileWidget action="project_estimator" resetKey={turnstileResetKey} onVerify={setTurnstileToken} onExpire={() => setTurnstileToken('')} theme="dark" />
                     </div>
 
                     {/* Submit Button */}
@@ -969,7 +971,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
             <div className="lg:col-span-4 sticky top-28 space-y-4">
               <div className="p-6 rounded-2xl bg-gradient-to-b from-white/[0.06] to-black/80 border border-white/10 shadow-2xl relative overflow-hidden">
                 <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div className="text-xs uppercase font-mono tracking-wider text-white/50">Live Scope Summary</div>
+                  <div className="text-xs uppercase font-mono tracking-wider text-slate-300">Live Scope Summary</div>
                   <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/20 text-emerald-300">
                     Step {currentStep} of 5
                   </span>
@@ -977,11 +979,11 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
 
                 {/* Big Investment Range Display */}
                 <div className="py-4 space-y-1">
-                  <div className="text-[11px] text-white/40 uppercase tracking-wider font-mono">Estimated Investment Range</div>
+                  <div className="text-[11px] text-slate-300 uppercase tracking-wider font-mono">Estimated Investment Range</div>
                   <div className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">
                     {currencySymbol}{estimatedMin.toLocaleString('en-IN')} – {currencySymbol}{estimatedMax.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-white/50 flex items-center gap-1.5 pt-1">
+                  <div className="text-[11px] text-slate-300 flex items-center gap-1.5 pt-1">
                     <Clock size={12} className="text-[#477BDB]" />
                     <span>Estimated Duration: <strong>{totalWeeksMin} – {totalWeeksMax} Weeks</strong></span>
                   </div>
@@ -993,7 +995,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                   <div className="flex justify-between items-start text-white/70">
                     <div className="flex-1 pr-2">
                       <div className="font-semibold text-white">{activePlatform.title}</div>
-                      <div className="text-[10px] text-white/40">{activeCategory.title}</div>
+                      <div className="text-[10px] text-slate-300">{activeCategory.title}</div>
                     </div>
                     <span className="font-mono text-white/90">
                       {currencySymbol}{basePrice.toLocaleString('en-IN')}
@@ -1004,7 +1006,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                   <div className="flex justify-between items-start text-white/70">
                     <div className="flex-1 pr-2">
                       <div className="font-semibold text-white">{activeTier.title}</div>
-                      <div className="text-[10px] text-white/40">{activeTier.multiplier}x Polish Factor</div>
+                      <div className="text-[10px] text-slate-300">{activeTier.multiplier}x Polish Factor</div>
                     </div>
                     <span className="font-mono text-white/90">
                       {tierPrice === 0 ? 'Included' : `+${currencySymbol}${tierPrice.toLocaleString('en-IN')}`}
@@ -1015,7 +1017,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                   <div className="flex justify-between items-start text-white/70">
                     <div className="flex-1 pr-2">
                       <div className="font-semibold text-white">Selected Add-ons ({selectedFeatureIds.length})</div>
-                      <div className="text-[10px] text-white/40 line-clamp-1">
+                      <div className="text-[10px] text-slate-300 line-clamp-1">
                         {selectedFeatureIds.map((id) => config.features.find((f) => f.id === id)?.title).filter(Boolean).join(', ')}
                       </div>
                     </div>
@@ -1028,7 +1030,7 @@ export default function ProjectEstimatorClient({ initialConfig }: ProjectEstimat
                   <div className="flex justify-between items-start text-white/70">
                     <div className="flex-1 pr-2">
                       <div className="font-semibold text-white">{activeTimeline.title}</div>
-                      <div className="text-[10px] text-white/40">{activeTimeline.durationLabel}</div>
+                      <div className="text-[10px] text-slate-300">{activeTimeline.durationLabel}</div>
                     </div>
                     <span className="font-mono text-white/90">
                       {activeTimeline.multiplier === 1.0 ? '1.0x' : `${activeTimeline.multiplier}x Rush`}

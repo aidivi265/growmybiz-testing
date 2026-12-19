@@ -1,7 +1,7 @@
 -- ==============================================================================
 -- Growmybizz Complete CMS Database Schema & Seed Script (100% Bulletproof & Idempotent)
 -- Execute this script in your Supabase SQL Editor:
--- https://supabase.com/dashboard/project/cswpwcmtjzutuownuvez/sql
+-- https://supabase.com/dashboard/project/yklivkbyrbbmnltlmawk/sql
 -- ==============================================================================
 
 -- 1. Enable pgcrypto for UUID generation
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS public.articles (
     excerpt TEXT DEFAULT '',
     content_markdown TEXT DEFAULT '',
     cover_image TEXT,
-    author TEXT DEFAULT 'Growmybizz Team',
+    author TEXT DEFAULT 'Growmybiz24 Team',
     read_time TEXT DEFAULT '4 min read',
     tags JSONB DEFAULT '[]'::jsonb,
     is_published BOOLEAN DEFAULT true,
@@ -216,7 +216,7 @@ ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 
--- Allow Public Read Access for Published Content
+-- Allow Public Read Access for Published Non-Sensitive Content
 DO $$
 BEGIN
     DROP POLICY IF EXISTS "Public can view published services" ON public.services;
@@ -232,7 +232,9 @@ BEGIN
     CREATE POLICY "Public can view published testimonials" ON public.testimonials FOR SELECT USING (is_published = true);
 
     DROP POLICY IF EXISTS "Public can view page content" ON public.page_content;
-    CREATE POLICY "Public can view page content" ON public.page_content FOR SELECT USING (true);
+    DROP POLICY IF EXISTS "Public can view public page content" ON public.page_content;
+    CREATE POLICY "Public can view public page content" ON public.page_content FOR SELECT
+        USING (left(id, 8) <> 'project_' AND left(id, 15) <> 'inquiry_backup_');
 
     DROP POLICY IF EXISTS "Public can view seo metadata" ON public.seo_metadata;
     CREATE POLICY "Public can view seo metadata" ON public.seo_metadata FOR SELECT USING (true);
@@ -240,45 +242,46 @@ BEGIN
     DROP POLICY IF EXISTS "Public can view site settings" ON public.site_settings;
     CREATE POLICY "Public can view site settings" ON public.site_settings FOR SELECT USING (true);
 
+    -- Remove direct anon inserts on inquiries; all lead forms route through server APIs using service_role
     DROP POLICY IF EXISTS "Public can insert inquiries" ON public.inquiries;
-    CREATE POLICY "Public can insert inquiries" ON public.inquiries FOR INSERT WITH CHECK (true);
+    DROP POLICY IF EXISTS "Allow public insert on inquiries" ON public.inquiries;
 END $$;
 
--- Allow Service Role & Authenticated Admins Full CRUD Access
+-- Allow Service Role Exclusive Full CRUD Access (explicitly scoped TO service_role)
 DO $$
 BEGIN
     DROP POLICY IF EXISTS "Service role full access on services" ON public.services;
-    CREATE POLICY "Service role full access on services" ON public.services FOR ALL USING (true);
+    CREATE POLICY "Service role full access on services" ON public.services FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on portfolio" ON public.portfolio_projects;
-    CREATE POLICY "Service role full access on portfolio" ON public.portfolio_projects FOR ALL USING (true);
+    CREATE POLICY "Service role full access on portfolio" ON public.portfolio_projects FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on articles" ON public.articles;
-    CREATE POLICY "Service role full access on articles" ON public.articles FOR ALL USING (true);
+    CREATE POLICY "Service role full access on articles" ON public.articles FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on testimonials" ON public.testimonials;
-    CREATE POLICY "Service role full access on testimonials" ON public.testimonials FOR ALL USING (true);
+    CREATE POLICY "Service role full access on testimonials" ON public.testimonials FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on page_content" ON public.page_content;
-    CREATE POLICY "Service role full access on page_content" ON public.page_content FOR ALL USING (true);
+    CREATE POLICY "Service role full access on page_content" ON public.page_content FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on seo_metadata" ON public.seo_metadata;
-    CREATE POLICY "Service role full access on seo_metadata" ON public.seo_metadata FOR ALL USING (true);
+    CREATE POLICY "Service role full access on seo_metadata" ON public.seo_metadata FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on admin_audit_logs" ON public.admin_audit_logs;
-    CREATE POLICY "Service role full access on admin_audit_logs" ON public.admin_audit_logs FOR ALL USING (true);
+    CREATE POLICY "Service role full access on admin_audit_logs" ON public.admin_audit_logs FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on inquiries" ON public.inquiries;
-    CREATE POLICY "Service role full access on inquiries" ON public.inquiries FOR ALL USING (true);
+    CREATE POLICY "Service role full access on inquiries" ON public.inquiries FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on site_settings" ON public.site_settings;
-    CREATE POLICY "Service role full access on site_settings" ON public.site_settings FOR ALL USING (true);
+    CREATE POLICY "Service role full access on site_settings" ON public.site_settings FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on rate_limits" ON public.rate_limits;
-    CREATE POLICY "Service role full access on rate_limits" ON public.rate_limits FOR ALL USING (true);
+    CREATE POLICY "Service role full access on rate_limits" ON public.rate_limits FOR ALL TO service_role USING (true) WITH CHECK (true);
 
     DROP POLICY IF EXISTS "Service role full access on projects" ON public.projects;
-    CREATE POLICY "Service role full access on projects" ON public.projects FOR ALL USING (true);
+    CREATE POLICY "Service role full access on projects" ON public.projects FOR ALL TO service_role USING (true) WITH CHECK (true);
 END $$;
 
 -- 9. Auto-updated_at trigger function
@@ -306,6 +309,9 @@ BEGIN
 
     DROP TRIGGER IF EXISTS set_updated_at_rate_limits ON public.rate_limits;
     CREATE TRIGGER set_updated_at_rate_limits BEFORE UPDATE ON public.rate_limits FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+    DROP TRIGGER IF EXISTS set_updated_at_projects ON public.projects;
+    CREATE TRIGGER set_updated_at_projects BEFORE UPDATE ON public.projects FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 END $$;
 
 -- ==============================================================================
@@ -524,7 +530,7 @@ A one-second delay can reduce conversions meaningfully. Run a Core Web Vitals ch
 
 If you cannot see which pages get traffic, where people drop off and what CTAs get clicked, you cannot improve anything systematically. Set up basic analytics before running any paid traffic.
 
-Start with the value proposition. Then the CTA. Then trust signals. In that order.', '/blog/placeholder-1.jpg', 'Growmybizz Team', '5', '["website","conversion","lead generation","digital strategy"]'::jsonb, true)
+Start with the value proposition. Then the CTA. Then trust signals. In that order.', '/brand-logo-white-bg.png', 'Growmybiz24 Team', '5', '["website","conversion","lead generation","digital strategy"]'::jsonb, true)
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt;
@@ -562,7 +568,7 @@ Earn links by creating something worth referencing — a useful tool, a well-res
 
 Organic traffic is a vanity metric if it does not lead to enquiries. Track keyword rankings for commercial terms, organic traffic to key conversion pages, and form fills or calls attributed to organic.
 
-SEO takes time. Expect meaningful movement in 3–6 months for a new site targeting competitive terms. Local and long-tail results can come faster.', '/blog/placeholder-2.jpg', 'Growmybizz Team', '7', '["SEO","small business","content marketing","local SEO"]'::jsonb, true)
+SEO takes time. Expect meaningful movement in 3–6 months for a new site targeting competitive terms. Local and long-tail results can come faster.', '/brand-logo-white-bg.png', 'Growmybiz24 Team', '7', '["SEO","small business","content marketing","local SEO"]'::jsonb, true)
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt;
@@ -598,7 +604,7 @@ How will you evaluate whether the design worked? Knowing this upfront prevents s
 - Briefing by committee without a single decision-maker
 - Asking for "something different" without being specific about what the current version lacks
 
-A 30-minute conversation with a clear brief saves many hours of revisions. Invest in the front end.', '/blog/placeholder-3.jpg', 'Growmybizz Team', '4', '["design","branding","brief","client advice"]'::jsonb, true)
+A 30-minute conversation with a clear brief saves many hours of revisions. Invest in the front end.', '/brand-logo-white-bg.png', 'Growmybiz24 Team', '4', '["design","branding","brief","client advice"]'::jsonb, true)
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt;
@@ -633,7 +639,7 @@ Sales, negotiation and anything that depends on genuine human trust and judgemen
 **Replacing specialised expertise**
 AI can assist experts. It is not a reliable substitute for them in high-stakes contexts.
 
-Start with one AI use case, test it properly, and expand from evidence — not enthusiasm.', '/blog/placeholder-4.jpg', 'Growmybizz Team', '6', '["AI","automation","small business","productivity"]'::jsonb, true)
+Start with one AI use case, test it properly, and expand from evidence — not enthusiasm.', '/brand-logo-white-bg.png', 'Growmybiz24 Team', '6', '["AI","automation","small business","productivity"]'::jsonb, true)
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt;
@@ -671,7 +677,7 @@ Risks:
 
 Many good agency relationships start with a defined project to build trust, then transition to a retainer for ongoing work. This lets both sides test the relationship before committing to a longer arrangement.
 
-Whatever structure you choose, agree deliverables, KPIs, reporting cadence and termination terms in writing before work begins.', '/blog/placeholder-5.jpg', 'Growmybizz Team', '5', '["agency","retainer","project management","digital strategy"]'::jsonb, true)
+Whatever structure you choose, agree deliverables, KPIs, reporting cadence and termination terms in writing before work begins.', '/brand-logo-white-bg.png', 'Growmybiz24 Team', '5', '["agency","retainer","project management","digital strategy"]'::jsonb, true)
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,
   excerpt = EXCLUDED.excerpt;
@@ -687,7 +693,7 @@ ON CONFLICT (id) DO UPDATE SET
   data = EXCLUDED.data;
 
 INSERT INTO public.page_content (id, data)
-VALUES ('team_members', '[{"id":"tm-1","name":"Divyansh Gupta","role":"Founder & Developer","bio":"Passionate about building digital solutions, helping businesses grow and turning ideas into reality. Specialized in full-stack web platforms, conversion funnels, and modern AI automation.","avatar":"/team/placeholder-founder.jpg","linkedin":"https://linkedin.com/in/growmybizz"},{"id":"tm-2","name":"Sanya Malhotra","role":"Lead UI/UX & Brand Architect","bio":"Specialist in modern design systems, conversion-driven landing pages, and intuitive user experiences for B2B SaaS and D2C brands.","avatar":"/team/placeholder-sanya.jpg","linkedin":"https://linkedin.com/in/growmybizz"}]'::jsonb)
+VALUES ('team_members', '[{"id":"tm-1","name":"Divyansh Gupta","role":"Founder, CEO & CTO","bio":"Passionate about building digital solutions, helping businesses grow and turning ideas into reality. Specialized in full-stack web platforms, conversion funnels, and modern AI automation.","avatar":"https://yklivkbyrbbmnltlmawk.supabase.co/storage/v1/object/public/growmybizz-media/uploads/1793247001414_latest.jpg","linkedin":"https://linkedin.com/in/growmybiz24","instagram":"https://instagram.com/growmybiz24","showLinkedin":true,"showInstagram":true},{"id":"tm-2","name":"Swati Yadav","role":"Co-Founder & COO","bio":"Specialist in modern design systems, conversion-driven landing pages, and intuitive user experiences for B2B SaaS and D2C brands.","avatar":"https://yklivkbyrbbmnltlmawk.supabase.co/storage/v1/object/public/growmybizz-media/uploads/swati-yadav-avatar.svg","linkedin":"https://linkedin.com/in/growmybiz24","instagram":"https://instagram.com/growmybiz24","showLinkedin":true,"showInstagram":true}]'::jsonb)
 ON CONFLICT (id) DO UPDATE SET
   data = EXCLUDED.data;
 
@@ -702,34 +708,44 @@ ON CONFLICT (id) DO UPDATE SET
   data = EXCLUDED.data;
 
 INSERT INTO public.seo_metadata (route_path, meta_title, meta_description, og_image, keywords)
-VALUES ('/', 'Growmybizz | Digital Solutions for a Bigger Tomorrow', 'Growmybizz is a premier digital agency specializing in performant web development, modern branding, digital marketing, and AI automation.', '/og-image.jpg', '["Growmybizz","Digital Agency","Web Development","AI Automation","Branding"]'::jsonb)
+VALUES ('/', 'Growmybiz24 | Digital Solutions for a Bigger Tomorrow', 'Growmybiz24 is a premier digital agency specializing in performant web development, modern branding, digital marketing, and AI automation.', '/brand-logo-white-bg.png', '["Growmybiz24","Digital Agency India","Web Development","AI Automation","Branding"]'::jsonb)
 ON CONFLICT (route_path) DO UPDATE SET
   meta_title = EXCLUDED.meta_title,
-  meta_description = EXCLUDED.meta_description;
+  meta_description = EXCLUDED.meta_description,
+  og_image = EXCLUDED.og_image,
+  keywords = EXCLUDED.keywords;
 
 INSERT INTO public.seo_metadata (route_path, meta_title, meta_description, og_image, keywords)
-VALUES ('/services', 'Services | Growmybizz Digital Solutions', 'Explore our high-performance digital services: Web & App Development, Design & Branding, Digital Marketing, AI Automation, and Content Production.', '/og-image.jpg', '["Web Development","UI UX Design","SEO Marketing","AI Agents"]'::jsonb)
+VALUES ('/services', 'Services | Growmybiz24 Digital Solutions', 'Explore our high-performance digital services: Web & App Development, Design & Branding, Digital Marketing, AI Automation, and Content Production.', '/brand-logo-white-bg.png', '["Web Development","UI UX Design","SEO Marketing","AI Agents"]'::jsonb)
 ON CONFLICT (route_path) DO UPDATE SET
   meta_title = EXCLUDED.meta_title,
-  meta_description = EXCLUDED.meta_description;
+  meta_description = EXCLUDED.meta_description,
+  og_image = EXCLUDED.og_image,
+  keywords = EXCLUDED.keywords;
 
 INSERT INTO public.seo_metadata (route_path, meta_title, meta_description, og_image, keywords)
-VALUES ('/portfolio', 'Portfolio & Case Studies | Growmybizz', 'Discover our proven track record of architecting digital products, e-commerce solutions, and scalable enterprise designs.', '/og-image.jpg', '["Case Studies","Client Work","Web Applications","Design Systems"]'::jsonb)
+VALUES ('/portfolio', 'Portfolio & Case Studies | Growmybiz24', 'Discover our proven track record of architecting digital products, e-commerce solutions, and scalable enterprise designs.', '/brand-logo-white-bg.png', '["Case Studies","Client Work","Web Applications","Design Systems"]'::jsonb)
 ON CONFLICT (route_path) DO UPDATE SET
   meta_title = EXCLUDED.meta_title,
-  meta_description = EXCLUDED.meta_description;
+  meta_description = EXCLUDED.meta_description,
+  og_image = EXCLUDED.og_image,
+  keywords = EXCLUDED.keywords;
 
 INSERT INTO public.seo_metadata (route_path, meta_title, meta_description, og_image, keywords)
-VALUES ('/insights', 'Insights & Technology Blog | Growmybizz', 'Practical guides and deep-dives on modern web architecture, digital marketing conversion rate optimization, and AI automation.', '/og-image.jpg', '["Tech Insights","Modern Web","CRO","AI Workflows"]'::jsonb)
+VALUES ('/insights', 'Insights & Technology Blog | Growmybiz24', 'Practical guides and deep-dives on modern web architecture, digital marketing conversion rate optimization, and AI automation.', '/brand-logo-white-bg.png', '["Tech Insights","Modern Web","CRO","AI Workflows"]'::jsonb)
 ON CONFLICT (route_path) DO UPDATE SET
   meta_title = EXCLUDED.meta_title,
-  meta_description = EXCLUDED.meta_description;
+  meta_description = EXCLUDED.meta_description,
+  og_image = EXCLUDED.og_image,
+  keywords = EXCLUDED.keywords;
 
 INSERT INTO public.seo_metadata (route_path, meta_title, meta_description, og_image, keywords)
-VALUES ('/contact', 'Contact Us | Start Your Project with Growmybizz', 'Get in touch with the Growmybizz leadership team. Let us turn your vision into scalable digital revenue.', '/og-image.jpg', '["Contact Growmybizz","Hire Web Agency","Get In Touch"]'::jsonb)
+VALUES ('/contact', 'Contact Us | Start Your Project with Growmybiz24', 'Get in touch with the Growmybiz24 leadership team. Let us turn your vision into scalable digital revenue.', '/brand-logo-white-bg.png', '["Contact Growmybiz24","Hire Web Agency","Get In Touch"]'::jsonb)
 ON CONFLICT (route_path) DO UPDATE SET
   meta_title = EXCLUDED.meta_title,
-  meta_description = EXCLUDED.meta_description;
+  meta_description = EXCLUDED.meta_description,
+  og_image = EXCLUDED.og_image,
+  keywords = EXCLUDED.keywords;
 
 -- ==============================================================================
 -- Global Site Settings Initial Seed
@@ -760,23 +776,27 @@ ON CONFLICT (id) DO UPDATE SET
 -- ==============================================================================
 -- Storage Bucket & Policies (growmybizz-media)
 -- ==============================================================================
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES (
-    'growmybizz-media',
-    'growmybizz-media',
-    true,
-    26214400,
-    ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/avif', 'image/gif', 'image/x-icon']::text[]
-)
-ON CONFLICT (id) DO UPDATE SET
-    public = EXCLUDED.public,
-    file_size_limit = EXCLUDED.file_size_limit,
-    allowed_mime_types = EXCLUDED.allowed_mime_types;
+DO $$
+BEGIN
+    INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    VALUES (
+        'growmybizz-media',
+        'growmybizz-media',
+        true,
+        26214400,
+        ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/avif', 'image/gif', 'image/x-icon']::text[]
+    )
+    ON CONFLICT (id) DO UPDATE SET
+        public = EXCLUDED.public,
+        file_size_limit = EXCLUDED.file_size_limit,
+        allowed_mime_types = EXCLUDED.allowed_mime_types;
+EXCEPTION
+    WHEN undefined_table OR insufficient_privilege THEN
+        RAISE NOTICE 'Skipping storage.buckets upsert (insufficient privilege or missing table).';
+END $$;
 
 DO $$
 BEGIN
-    ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
-
     DROP POLICY IF EXISTS "Public can view growmybizz-media" ON storage.objects;
     DROP POLICY IF EXISTS "Public can view media" ON storage.objects;
     CREATE POLICY "Public can view growmybizz-media"
@@ -792,24 +812,9 @@ BEGIN
     WITH CHECK (bucket_id = 'growmybizz-media');
 
     DROP POLICY IF EXISTS "Authenticated users can upload to growmybizz-media" ON storage.objects;
-    CREATE POLICY "Authenticated users can upload to growmybizz-media"
-    ON storage.objects FOR INSERT
-    TO authenticated
-    WITH CHECK (bucket_id = 'growmybizz-media');
-
     DROP POLICY IF EXISTS "Authenticated users can update growmybizz-media" ON storage.objects;
-    CREATE POLICY "Authenticated users can update growmybizz-media"
-    ON storage.objects FOR UPDATE
-    TO authenticated
-    USING (bucket_id = 'growmybizz-media')
-    WITH CHECK (bucket_id = 'growmybizz-media');
-
     DROP POLICY IF EXISTS "Authenticated users can delete growmybizz-media" ON storage.objects;
-    CREATE POLICY "Authenticated users can delete growmybizz-media"
-    ON storage.objects FOR DELETE
-    TO authenticated
-    USING (bucket_id = 'growmybizz-media');
 EXCEPTION
-    WHEN undefined_table THEN
-        NULL; -- Non-fatal if storage schema is not present in local pg
+    WHEN undefined_table OR insufficient_privilege THEN
+        RAISE NOTICE 'Skipping storage.objects policy DDL (insufficient privilege or missing table).';
 END $$;
