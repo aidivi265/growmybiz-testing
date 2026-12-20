@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImageUrl = `/api/og?title=${encodeURIComponent(item.title)}&category=${encodeURIComponent(item.category)}&type=case-study&client=${encodeURIComponent(item.client || 'Client')}&subtitle=${encodeURIComponent((item.outcome || item.challenge || '').slice(0, 120))}`;
 
   return {
-    title: `${item.title} | Case Study | Growmybiz24`,
+    title: `${item.title} | Case Study`,
     description: desc,
     alternates: {
       canonical: pageUrl,

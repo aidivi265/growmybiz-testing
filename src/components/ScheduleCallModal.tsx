@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Calendar,
   MessageSquare,
@@ -151,8 +152,11 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="schedule-modal-title"
       className="fixed inset-0 flex items-center justify-center p-2.5 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
       style={{ zIndex: 999999 }}
       onClick={onClose}
@@ -160,7 +164,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
       <div
         className={`relative w-full ${
           activeTab === 'calendar' && isEmbedAvailable
-            ? 'max-w-3xl h-[92vh] max-h-[780px]'
+            ? 'max-w-3xl h-[92vh] max-h-[760px]'
             : 'max-w-md max-h-[92vh]'
         } overflow-y-auto bg-[#0E1726] border border-white/20 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl text-white my-auto flex flex-col transition-all duration-300`}
         onClick={(e) => e.stopPropagation()}
@@ -194,7 +198,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
             </span>
           </div>
 
-          <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+          <h3 id="schedule-modal-title" className="text-lg sm:text-xl font-black text-white tracking-tight">
             {bookingConfig.modalTitle || 'Schedule a 15-Min Strategy Call'}
           </h3>
           <p className="text-white/70 text-xs mt-1 leading-relaxed max-w-xl">
@@ -241,14 +245,14 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
                   setActiveTab('calendar');
                   trackGAEvent('booking_tab_switch', { tab: 'calendar' });
                 }}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   activeTab === 'calendar'
                     ? 'bg-[#477BDB] text-white shadow-md'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <Calendar size={13} />
-                <span>Live Calendar Slot (Instant)</span>
+                <Calendar size={13} className="shrink-0" />
+                <span>Live Calendar</span>
               </button>
 
               <button
@@ -257,13 +261,13 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
                   setActiveTab('callback');
                   trackGAEvent('booking_tab_switch', { tab: 'callback' });
                 }}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   activeTab === 'callback'
                     ? 'bg-[#477BDB] text-white shadow-md'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
-                <Phone size={13} />
+                <Phone size={13} className="shrink-0" />
                 <span>Request Call Back</span>
               </button>
             </div>
@@ -344,7 +348,7 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. John Doe"
+                    placeholder="e.g. Rahul Verma"
                     className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/15 text-white placeholder-white/35 text-xs sm:text-sm focus:outline-none focus:border-[#477BDB] focus:ring-1 focus:ring-[#477BDB] transition-colors"
                   />
                 </div>
@@ -426,7 +430,8 @@ export function ScheduleCallModal({ isOpen, onClose }: ScheduleCallModalProps) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

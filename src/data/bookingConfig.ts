@@ -16,17 +16,17 @@ export interface BookingConfig {
 }
 
 export const defaultBookingConfig: BookingConfig = {
-  enabled: true,
+  enabled: false,
   provider: 'cal',
   calLink: 'growmybiz24/15min',
   calendlyUrl: 'https://calendly.com/growmybiz24/15min',
   customBookingUrl: '',
-  defaultView: 'calendar',
+  defaultView: 'callback',
   theme: 'dark',
   primaryColor: '#477BDB',
   modalTitle: 'Schedule a 15-Min Strategy Call',
   modalSubtitle:
-    'Pick a live slot directly on our calendar. Automated Google Meet invite sent instantly with zero back-and-forth.',
+    'Share your preferred time window below or chat on WhatsApp. Our growth strategist will send a confirmed Google Meet link.',
   meetingDurationMinutes: 15,
   allowCallbackFallback: true,
   allowWhatsAppDirect: true,

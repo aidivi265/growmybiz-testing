@@ -401,37 +401,37 @@ interface ServiceMetaItem {
 const SERVICE_META: Record<string, ServiceMetaItem> = {
   'web-app-development': {
     icon: Code2,
-    desc: 'Modern web apps, SaaS & mobile platforms',
+    desc: 'Web apps, SaaS & mobile',
     iconBg: 'bg-blue-50',
     iconColor: 'text-blue-600',
   },
   'design-branding': {
     icon: Palette,
-    desc: 'UI/UX systems, brand identity & Figma',
+    desc: 'UI/UX systems & brand identity',
     iconBg: 'bg-violet-50',
     iconColor: 'text-violet-600',
   },
   'digital-marketing': {
     icon: TrendingUp,
-    desc: 'SEO rankings, performance ads & funnels',
+    desc: 'SEO rankings, ads & funnels',
     iconBg: 'bg-emerald-50',
     iconColor: 'text-emerald-600',
   },
   'video-content': {
     icon: Video,
-    desc: 'Motion graphics, 3D renders & brand films',
+    desc: 'Motion graphics & 3D films',
     iconBg: 'bg-amber-50',
     iconColor: 'text-amber-600',
   },
   'ai-automation': {
     icon: Cpu,
-    desc: 'Custom LLM agents, bots & automated ops',
+    desc: 'Custom LLM agents & automation',
     iconBg: 'bg-cyan-50',
     iconColor: 'text-cyan-600',
   },
   'other-digital-services': {
     icon: Layers,
-    desc: 'Cloud setup, custom APIs & retainers',
+    desc: 'Cloud setup, APIs & retainers',
     iconBg: 'bg-slate-100',
     iconColor: 'text-slate-700',
   },
@@ -503,7 +503,7 @@ function NavItemComponent({
 
       {/* Mega Dropdown Panel */}
       {isOpen && (
-        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 w-[560px] max-w-[92vw] z-50 animate-fadeIn">
+        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2.5 w-[640px] max-w-[92vw] z-50 animate-fadeIn">
           {/* Invisible bridge to prevent mouse leaving gap */}
           <div className="absolute -top-2.5 inset-x-0 h-3" />
 
@@ -543,10 +543,10 @@ function NavItemComponent({
                       <IconComp size={16} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                      <div className="text-[13px] font-bold text-white group-hover:text-cyan-300 transition-colors leading-snug">
                         {child.label}
                       </div>
-                      <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5 leading-snug">
+                      <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
                         {meta.desc}
                       </div>
                     </div>

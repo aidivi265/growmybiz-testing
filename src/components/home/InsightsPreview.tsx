@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { blogPosts as defaultBlogPosts } from '@/data/insights';
 import { ArrowRight, Clock, Sparkles } from 'lucide-react';
 import { SYNE_FONT } from '@/lib/fonts';
@@ -15,7 +16,18 @@ const DEFAULT_CAT = { bg: 'rgba(0,240,255,0.12)', text: '#38BDF8', dot: '#00F0FF
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr);
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function formatReadTime(rt?: string | number, fallback = '5 min read') {
+  if (rt === undefined || rt === null || String(rt).trim() === '') return fallback;
+  const str = String(rt).trim();
+  return /min/i.test(str) ? str : `${str} min read`;
 }
 
 interface InsightsPreviewProps {
@@ -100,27 +112,37 @@ export default function InsightsPreview({ posts: propPosts }: InsightsPreviewPro
                   background: `linear-gradient(135deg, ${featCat.bg} 0%, rgba(11,19,37,0.95) 100%)`,
                 }}
               >
-                {/* Large decorative letter */}
-                <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
-                  <span
-                    style={{
-                      fontFamily: SYNE_FONT,
-                      fontWeight: 800,
-                      fontSize: 'clamp(80px, 14vw, 140px)',
-                      lineHeight: 1,
-                      color: featCat.dot,
-                      opacity: 0.12,
-                    }}
-                  >
-                    {featured.category[0]}
-                  </span>
-                </div>
+                {featured.coverImage ? (
+                  <Image
+                    src={featured.coverImage}
+                    alt={featured.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    unoptimized={featured.coverImage.startsWith('http') || featured.coverImage.endsWith('.svg')}
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
+                    <span
+                      style={{
+                        fontFamily: SYNE_FONT,
+                        fontWeight: 800,
+                        fontSize: 'clamp(80px, 14vw, 140px)',
+                        lineHeight: 1,
+                        color: featCat.dot,
+                        opacity: 0.12,
+                      }}
+                    >
+                      {featured.category[0]}
+                    </span>
+                  </div>
+                )}
                 {/* Category badge */}
-                <div className="absolute top-4 left-4">
+                <div className="relative z-10 inline-block m-4">
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold backdrop-blur-md"
                     style={{
-                      background: featCat.bg,
+                      background: 'rgba(4, 8, 18, 0.82)',
                       color: featCat.text,
                       border: `1px solid ${featCat.dot}40`,
                     }}
@@ -138,7 +160,7 @@ export default function InsightsPreview({ posts: propPosts }: InsightsPreviewPro
                   <span>·</span>
                   <span className="flex items-center gap-1">
                     <Clock size={12} />
-                    {featured.readTime || '5 min read'}
+                    {formatReadTime(featured.readTime, '5 min read')}
                   </span>
                 </div>
 
@@ -183,7 +205,7 @@ export default function InsightsPreview({ posts: propPosts }: InsightsPreviewPro
                           {post.category}
                         </span>
                         <span className="text-[11px] font-mono text-slate-500">
-                          {post.readTime || '4 min'}
+                          {formatReadTime(post.readTime, '4 min read')}
                         </span>
                       </div>
 

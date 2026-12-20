@@ -66,7 +66,7 @@ export const stats: StatItem[] = [
   {
     id: 'stat-2',
     label: 'Service Offerings',
-    value: '30',
+    value: '36',
     suffix: '+',
     description: 'Specific service items across all six disciplines',
   },

@@ -34,7 +34,7 @@ export default async function TermsOfServicePage() {
           />
           <div className="mt-5">
             <h1 className="text-3xl lg:text-4xl font-bold text-white">Terms of Service</h1>
-            <p className="text-slate-300 text-sm mt-2">Last updated: January 15, 2025</p>
+            <p className="text-slate-300 text-sm mt-2">Last updated: December 20, 2026</p>
           </div>
         </div>
       </div>

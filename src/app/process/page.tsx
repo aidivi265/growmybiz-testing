@@ -8,7 +8,7 @@ import { SYNE_FONT } from '@/lib/fonts';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Our Agile 6-Step Delivery Process | Growmybiz24',
+  title: 'Our Agile 6-Step Delivery Process',
   description:
     'How we build and scale digital products: a transparent, predictable discovery-to-launch framework with zero guesswork.',
   alternates: {

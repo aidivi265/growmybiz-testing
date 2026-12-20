@@ -42,14 +42,14 @@ Start with the value proposition. Then the CTA. Then trust signals. In that orde
     readTime: 5,
     featured: true,
     published: true,
-    coverImage: '/brand-logo-white-bg.png',
+    coverImage: '/insights/lead-generation-ux.svg',
   },
   {
     id: 'blog-2',
     slug: 'seo-for-small-businesses-what-actually-works',
-    title: 'SEO for Small Businesses: What Actually Works in 2025',
+    title: 'SEO for Small Businesses: What Actually Works in 2026',
     excerpt: 'SEO advice is full of conflicting information. This is a grounded look at where small businesses should focus their SEO effort to see real results.',
-    content: `# SEO for Small Businesses: What Actually Works in 2025
+    content: `# SEO for Small Businesses: What Actually Works in 2026
 
 Search engine optimisation has a reputation for being complicated, slow and unpredictable. For small businesses, that reputation is partly earned — but the fundamentals are more approachable than most content suggests.
 
@@ -89,7 +89,7 @@ SEO takes time. Expect meaningful movement in 3–6 months for a new site target
     readTime: 7,
     featured: true,
     published: true,
-    coverImage: '/brand-logo-white-bg.png',
+    coverImage: '/insights/technical-seo-2026.svg',
   },
   {
     id: 'blog-3',
@@ -134,7 +134,7 @@ A 30-minute conversation with a clear brief saves many hours of revisions. Inves
     readTime: 4,
     featured: false,
     published: true,
-    coverImage: '/brand-logo-white-bg.png',
+    coverImage: '/insights/designer-brief-framework.svg',
   },
   {
     id: 'blog-4',
@@ -252,7 +252,7 @@ Whatever structure you choose, agree deliverables, KPIs, reporting cadence and t
     readTime: 5,
     featured: false,
     published: true,
-    coverImage: '/brand-logo-white-bg.png',
+    coverImage: '/insights/retainer-vs-project-model.svg',
   },
 ];
 

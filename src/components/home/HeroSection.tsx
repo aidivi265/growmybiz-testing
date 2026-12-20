@@ -28,20 +28,26 @@ export default function HeroSection({
   const [slide, setSlide] = useState(0);
   const [fading, setFading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const advance = useCallback((to: number) => {
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
     setFading(true);
-    setTimeout(() => { setSlide(to); setFading(false); }, 300);
+    fadeTimerRef.current = setTimeout(() => {
+      setSlide(to);
+      setFading(false);
+    }, 300);
   }, []);
 
   const resetTimer = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       if (document.hidden) return;
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       setSlide(s => {
         const next = (s + 1) % slides.length;
         setFading(true);
-        setTimeout(() => setFading(false), 300);
+        fadeTimerRef.current = setTimeout(() => setFading(false), 300);
         return next;
       });
     }, 6500);
@@ -49,7 +55,10 @@ export default function HeroSection({
 
   useEffect(() => {
     resetTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
   }, [resetTimer]);
 
   const cur = slides[slide] || slides[0] || heroSlides[0];
@@ -172,9 +181,9 @@ export default function HeroSection({
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-8 sm:mb-10">
               {[
                 { val: String(servicesCount || 6), label: 'service disciplines' },
-                { val: `${offeringsCount || 30}+`, label: 'services offered' },
+                { val: `${offeringsCount || 36}+`, label: 'services offered' },
                 { val: 'India', label: '+ global delivery' },
-              ].map((stat) => (
+              ].map((stat, idx, arr) => (
                 <div key={stat.label} className="flex items-center gap-2">
                   <span
                     style={{
@@ -185,7 +194,9 @@ export default function HeroSection({
                     }}
                   >{stat.val}</span>
                   <span style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.78)' }}>{stat.label}</span>
-                  <span style={{ color: 'rgba(255,255,255,0.25)', marginLeft: '2px' }}>·</span>
+                  {idx < arr.length - 1 && (
+                    <span style={{ color: 'rgba(255,255,255,0.25)', marginLeft: '2px' }}>·</span>
+                  )}
                 </div>
               ))}
             </div>

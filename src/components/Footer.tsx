@@ -32,7 +32,7 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
     heading: "Let's build something worth growing.",
     subheading: 'Ready to grow?',
     primary_cta_label: 'Start a Project',
-    primary_cta_href: '/contact',
+    primary_cta_href: '/start-project',
   });
   const [servicesList, setServicesList] = useState<{ id: string; title: string; slug: string }[]>(
     defaultServices.map((s) => ({ id: s.id, title: s.title, slug: s.slug }))
@@ -170,8 +170,8 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
                 {cta.heading || "Let's build something worth growing."}
               </h2>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href={cta.primary_cta_href || '/contact'} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-white transition-all hover:shadow-[0_6px_24px_rgba(71,123,219,0.5)] hover:-translate-y-0.5"
+            <div className="flex flex-wrap lg:justify-end gap-3">
+              <Link href={cta.primary_cta_href || '/start-project'} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white transition-all hover:shadow-[0_6px_24px_rgba(71,123,219,0.5)] hover:-translate-y-0.5"
                 style={{ background: 'linear-gradient(135deg,#477BDB,#6477C8)' }}>
                 {cta.primary_cta_label || 'Start a Project'}
                 <ArrowRight size={15} />
@@ -181,12 +181,12 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
                 href={config.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-white/90 border border-[#25D366]/40 bg-[#25D366]/10 hover:bg-[#25D366]/20 hover:text-white transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white/90 border border-[#25D366]/40 bg-[#25D366]/10 hover:bg-[#25D366]/20 hover:text-white transition-all"
               >
                 <MessageCircle size={15} className="text-[#25D366]" />
                 WhatsApp Us
               </a>
-              <Link href="/services" prefetch={false} className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-white/80 border border-white/20 hover:bg-white/10 hover:text-white transition-all">
+              <Link href="/services" prefetch={false} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white/80 border border-white/20 hover:bg-white/10 hover:text-white transition-all">
                 Explore Services
               </Link>
             </div>
@@ -310,7 +310,7 @@ export default function Footer({ initialSettings, initialVisibility }: FooterPro
 
         {/* ── Sub-footer ── */}
         <div className="border-t border-white/[0.08]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 md:pb-5">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-20 md:pb-5 md:pr-20">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8BA5C8]">
               <p>&copy; {CURRENT_YEAR} {config.siteName}. All rights reserved.</p>
               <div className="flex items-center gap-4">

@@ -6,9 +6,12 @@ import { fetchPageVisibility } from '@/lib/dal';
 export const revalidate = 60; // 60s ISR revalidation window
 
 export const metadata: Metadata = {
-  title: 'Free Website & Technical SEO Audit Tool | Growmybiz24',
+  title: 'Free Website & Technical SEO Audit Tool',
   description:
     'Instant speed, SEO, mobile responsiveness, and security audit for your website. Get actionable Google Core Web Vitals insights and performance grades in seconds.',
+  alternates: {
+    canonical: '/audit',
+  },
   openGraph: {
     title: 'Free Website & Technical SEO Audit Tool | Growmybiz24',
     description:

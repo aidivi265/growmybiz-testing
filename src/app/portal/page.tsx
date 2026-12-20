@@ -7,9 +7,12 @@ import { fetchPageVisibility } from '@/lib/dal';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Client Portal | Track Project, Quotation & Milestones | Growmybiz24',
+  title: 'Client Portal | Track Project, Quotation & Milestones',
   description:
     'Track your digital engineering project in real time. Access your formal quotation, transparent 50-30-20 milestone billing, payment slips, design mockups, and handover documents.',
+  alternates: {
+    canonical: '/portal',
+  },
 };
 
 function PortalLoadingFallback() {

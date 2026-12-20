@@ -37,6 +37,7 @@ interface BeforeAfterSliderProps {
   subtitle?: string;
   className?: string;
   id?: string;
+  showEstimator?: boolean;
 }
 
 export default function BeforeAfterSlider({
@@ -46,6 +47,7 @@ export default function BeforeAfterSlider({
   subtitle = 'Drag the slider to compare original client interfaces with our high-conversion redesigns.',
   className = '',
   id = 'before-after-showcase',
+  showEstimator = true,
 }: BeforeAfterSliderProps) {
   const items = initialItems && initialItems.length > 0 ? initialItems : defaultBeforeAfterShowcases;
 
@@ -271,7 +273,7 @@ export default function BeforeAfterSlider({
 
               <div className="absolute top-3 right-3 z-20 pointer-events-none">
                 <span className="px-2 py-1 rounded bg-black/80 backdrop-blur-md text-[10px] font-bold tracking-wider text-emerald-400 border border-emerald-500/30">
-                  {activeItem.afterLabel || 'AFTER GROWMYBIZZ'}
+                  {activeItem.afterLabel || 'AFTER GROWMYBIZ24'}
                 </span>
               </div>
             </div>
@@ -350,13 +352,15 @@ export default function BeforeAfterSlider({
                 <span>Discuss Similar Project</span>
               </button>
 
-              <Link
-                href={`/estimator?category=${activeItem.serviceSlug}`}
-                className="px-4 py-2.5 rounded-xl font-semibold text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center justify-center gap-1"
-              >
-                <span>Calculate Scope</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
+              {showEstimator && (
+                <Link
+                  href={`/estimator?category=${activeItem.serviceSlug}`}
+                  className="px-4 py-2.5 rounded-xl font-semibold text-xs text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center justify-center gap-1"
+                >
+                  <span>Calculate Scope</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
             </div>
           </div>
 

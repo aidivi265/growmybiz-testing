@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { X, MessageSquare, Send, CheckCircle2, ArrowRight } from 'lucide-react';
 import { services as defaultServices } from '@/data/services';
 import TurnstileWidget from '@/components/TurnstileWidget';
@@ -23,8 +24,24 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
+
+  if (!isOpen || !mounted) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,8 +105,14 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-inquiry-modal-title"
+      className="fixed inset-0 flex items-center justify-center p-4"
+      style={{ zIndex: 999999 }}
+    >
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-[#0F1C31]/80 backdrop-blur-sm transition-opacity"
@@ -97,11 +120,11 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#E8EDF4] p-6 sm:p-8 z-10 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-[#E8EDF4] p-6 sm:p-8 z-10 animate-in fade-in zoom-in-95 duration-200">
         {/* Close Button */}
         <button
           onClick={handleReset}
-          className="absolute top-5 right-5 p-2 rounded-xl text-[#6B7E95] hover:text-[#0F1C31] hover:bg-[#F7F9FC] transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-xl text-[#6B7E95] hover:text-[#0F1C31] hover:bg-[#F7F9FC] transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X size={20} />
@@ -118,7 +141,7 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-bold text-[#0F1C31] tracking-tight">
+            <h2 id="quick-inquiry-modal-title" className="text-xl sm:text-2xl font-bold text-[#0F1C31] tracking-tight">
               Talk to Our Team
             </h2>
             <p className="text-sm text-[#6B7E95] mt-1 mb-6">
@@ -261,6 +284,7 @@ export default function QuickInquiryModal({ isOpen, onClose }: QuickInquiryModal
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

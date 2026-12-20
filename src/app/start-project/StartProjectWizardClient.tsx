@@ -69,10 +69,10 @@ const FEATURE_OPTIONS = [
 ];
 
 const activeBudgetRanges = [
-  { label: 'Starter Sprint', range: '?15,000 ? ?35,000', sub: 'Single-page / Landing' },
-  { label: 'Growth Project', range: '?35,000 ? ?75,000', sub: 'Standard Web Platform' },
-  { label: 'Full-Stack Solution', range: '?75,000 ? ?1,50,000', sub: 'Custom Web App / SaaS' },
-  { label: 'Enterprise / Scale', range: '?1,50,000+', sub: 'Comprehensive Architecture' },
+  { label: 'Starter Sprint', range: '₹15,000 – ₹35,000', sub: 'Single-page / Landing' },
+  { label: 'Growth Project', range: '₹35,000 – ₹75,000', sub: 'Standard Web Platform' },
+  { label: 'Full-Stack Solution', range: '₹75,000 – ₹1,50,000', sub: 'Custom Web App / SaaS' },
+  { label: 'Enterprise / Scale', range: '₹1,50,000+', sub: 'Comprehensive Architecture' },
 ];
 
 const TIMELINE_OPTIONS = [
@@ -271,6 +271,13 @@ export default function StartProjectWizardClient() {
                     <p className="text-sm text-[#6B7E95] mt-1">
                       Who is commissioning this project? We will use this to generate your formal quotation and client portal access.
                     </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-2 rounded-xl bg-[#F7F9FC] border border-[#E8EDF4] text-[11px] font-semibold text-[#243B66]">
+                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> 24h Technical Scoping Review</span>
+                      <span className="text-[#CBD5E1] hidden sm:inline">•</span>
+                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#477BDB]" /> NDA-Ready Engagement</span>
+                      <span className="text-[#CBD5E1] hidden sm:inline">•</span>
+                      <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#6477C8]" /> Transparent 50-30-20 Milestones</span>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

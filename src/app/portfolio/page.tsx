@@ -6,7 +6,7 @@ import { fetchPortfolio, fetchPageVisibility, fetchBeforeAfterShowcases } from '
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Case Studies & Digital Product Portfolio | Growmybiz24',
+  title: 'Case Studies & Digital Product Portfolio',
   description:
     'Explore verified case studies, interactive UI/UX prototypes, and high-performance digital platforms delivered by Growmybiz24.',
   alternates: {
@@ -40,5 +40,12 @@ export default async function PortfolioPage() {
     notFound();
   }
 
-  return <PortfolioPageClient initialItems={items} beforeAfterItems={beforeAfterItems} />;
+  return (
+    <PortfolioPageClient
+      initialItems={items}
+      beforeAfterItems={beforeAfterItems}
+      showBeforeAfter={visibility.beforeAfter !== false}
+      showEstimator={visibility.estimator !== false}
+    />
+  );
 }

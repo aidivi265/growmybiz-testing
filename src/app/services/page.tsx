@@ -137,22 +137,28 @@ export default async function ServicesPage() {
         </div>
 
         {/* ── Interactive Cost Estimator Callout Banner ── */}
+        {(visibility.estimator !== false || visibility.audit !== false) && (
         <div className="mt-12 p-8 rounded-3xl bg-gradient-to-r from-blue-900/30 via-emerald-950/20 to-purple-950/30 border border-blue-500/20 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono font-semibold">
                 <Calculator size={13} />
-                <span>Instant Scope & Investment Calculator</span>
+                <span>{visibility.estimator !== false ? 'Instant Scope & Investment Calculator' : 'Technical Growth & SEO Diagnostics'}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold font-syne text-white tracking-tight">
-                Want to know your exact project investment upfront?
+                {visibility.estimator !== false
+                  ? 'Want to know your exact project investment upfront?'
+                  : 'Want a free technical & SEO benchmark of your website?'}
               </h2>
               <p className="text-sm text-gray-300 leading-relaxed">
-                Use our 5-step interactive cost estimator. Select deliverables across Web, Mobile, AI, Branding, and Marketing to lock in a transparent quote.
+                {visibility.estimator !== false
+                  ? 'Use our 5-step interactive cost estimator. Select deliverables across Web, Mobile, AI, Branding, and Marketing to lock in a transparent quote.'
+                  : 'Run an instant real-time speed, SEO, and Core Web Vitals diagnostic before scheduling your discovery consultation.'}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              {visibility.estimator !== false && (
               <Link
                 href="/estimator"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xl shadow-emerald-950/50"
@@ -161,6 +167,8 @@ export default async function ServicesPage() {
                 <span>Cost Estimator</span>
                 <ArrowRight size={13} />
               </Link>
+              )}
+              {visibility.audit !== false && (
               <Link
                 href="/audit"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-white font-semibold text-xs transition-all"
@@ -168,9 +176,11 @@ export default async function ServicesPage() {
                 <Search size={14} className="text-emerald-400" />
                 <span>Free SEO Audit</span>
               </Link>
+              )}
             </div>
           </div>
         </div>
+        )}
       </Section>
 
       

@@ -195,7 +195,7 @@ export default function ServiceNicheShowcase({
                     {item.client}
                   </span>
                   {item.year && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 backdrop-blur-md text-white/70">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 backdrop-blur-md text-white border border-white/15">
                       {item.year}
                     </span>
                   )}

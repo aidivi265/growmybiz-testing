@@ -6,7 +6,7 @@ import { fetchInsights, fetchPageVisibility } from '@/lib/dal';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Insights, Tech Blog & Strategic Guides | Growmybiz24',
+  title: 'Insights, Tech Blog & Strategic Guides',
   description:
     'Actionable engineering frameworks, CRO strategies, and practical AI implementations for scaling modern businesses.',
   alternates: {

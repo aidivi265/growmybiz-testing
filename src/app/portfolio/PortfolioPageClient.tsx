@@ -82,9 +82,16 @@ function matchesService(item: PortfolioItem, serviceSlug: string): boolean {
 interface PortfolioPageClientProps {
   initialItems?: PortfolioItem[];
   beforeAfterItems?: BeforeAfterShowcase[];
+  showBeforeAfter?: boolean;
+  showEstimator?: boolean;
 }
 
-export default function PortfolioPageClient({ initialItems, beforeAfterItems }: PortfolioPageClientProps) {
+export default function PortfolioPageClient({
+  initialItems,
+  beforeAfterItems,
+  showBeforeAfter = true,
+  showEstimator = true,
+}: PortfolioPageClientProps) {
   const items = initialItems && initialItems.length > 0 ? initialItems : defaultPortfolioItems;
 
   const [activeService, setActiveService] = useState<string>('All');
@@ -395,8 +402,8 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
                           unoptimized={item.thumbnail.startsWith('http')}
                         />
 
-                        {/* Category, Niche, Live & Concept tag */}
-                        <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[85%]">
+                        {/* Category & Live / Type tag (keep clean: max 2 crisp pills) */}
+                        <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap max-w-[80%]">
                           <span
                             className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold text-white shadow-md"
                             style={{
@@ -406,27 +413,17 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
                           >
                             {item.category}
                           </span>
-                          {item.industry && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-black/65 text-white/95 backdrop-blur-sm border border-white/15">
-                              {item.industry}
-                            </span>
-                          )}
-                          {item.liveUrl && (
+                          {item.liveUrl ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600/90 text-white backdrop-blur-sm border border-emerald-400/40 shadow-sm">
                               <Globe size={10} /> Live Site
                             </span>
-                          )}
-                          {!item.isConcept ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600/85 text-white backdrop-blur-sm border border-blue-400/30 shadow-sm">
-                              Client Delivery
-                            </span>
-                          ) : (
+                          ) : item.isConcept ? (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/85 text-white backdrop-blur-sm border border-amber-300/40 shadow-sm">
                               Framework Demo
                             </span>
-                          )}
+                          ) : null}
                         </div>
-                        <div className="absolute top-3 right-3 text-white/70 text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/40 backdrop-blur-sm">
+                        <div className="absolute top-3 right-3 text-white text-[10px] font-bold px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm border border-white/10">
                           {item.year}
                         </div>
 
@@ -445,10 +442,12 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
                       {/* Content */}
                       <div className="p-6 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <p className="text-[#32A88A] text-xs font-bold uppercase tracking-wider">{item.client}</p>
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <p className="text-[#32A88A] text-xs font-bold uppercase tracking-wider truncate">
+                              {item.client}{item.industry ? ` · ${item.industry}` : ''}
+                            </p>
                             {item.liveUrl && (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 shrink-0">
                                 <span>Live</span>
                                 <ExternalLink size={10} />
                               </span>
@@ -482,14 +481,17 @@ export default function PortfolioPageClient({ initialItems, beforeAfterItems }: 
           )}
 
           {/* Interactive Before & After Transformation Slider */}
-          <div className="mt-16 -mx-4 sm:-mx-6 lg:-mx-10 rounded-3xl overflow-hidden shadow-2xl">
-            <BeforeAfterSlider
-              initialItems={beforeAfterItems}
-              eyebrow="BEFORE VS AFTER COMPARISON"
-              title="Side-by-side redesign & growth proof."
-              subtitle="Drag the slider to see how outdated websites, clunky apps, and sluggish ad funnels transform into high-velocity revenue platforms."
-            />
-          </div>
+          {showBeforeAfter && (
+            <div className="mt-16 -mx-4 sm:-mx-6 lg:-mx-10 rounded-3xl overflow-hidden shadow-2xl">
+              <BeforeAfterSlider
+                initialItems={beforeAfterItems}
+                showEstimator={showEstimator}
+                eyebrow="BEFORE VS AFTER COMPARISON"
+                title="Side-by-side redesign & growth proof."
+                subtitle="Drag the slider to see how outdated websites, clunky apps, and sluggish ad funnels transform into high-velocity revenue platforms."
+              />
+            </div>
+          )}
 
           {/* Trust signal / transparency note */}
           <div className="mt-12 flex items-start gap-3 p-5 rounded-2xl border border-[#DDE3EC] bg-white shadow-sm">

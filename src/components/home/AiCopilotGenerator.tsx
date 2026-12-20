@@ -19,6 +19,7 @@ import ScheduleCallModal from '@/components/ScheduleCallModal';
 interface ArchitecturePreset {
   id: string;
   badge: string;
+  shortTitle: string;
   title: string;
   tagline: string;
   category: string;
@@ -32,6 +33,7 @@ const PRESETS: ArchitecturePreset[] = [
   {
     id: 'ai-agents',
     badge: 'Autonomous AI',
+    shortTitle: 'Sales & Support Agents',
     title: 'Autonomous AI Customer & Sales Agent',
     tagline: 'Multi-channel 24/7 conversational agent with WhatsApp & CRM integrations.',
     category: 'AI & Automation',
@@ -43,6 +45,7 @@ const PRESETS: ArchitecturePreset[] = [
   {
     id: 'saas-mvp',
     badge: 'AI Full-Stack',
+    shortTitle: 'Next.js SaaS MVP',
     title: 'Scalable Next.js 16 SaaS MVP Platform',
     tagline: 'Production-ready cloud SaaS platform with modern auth, Razorpay & UPI billing and AI workflows.',
     category: 'Web & App Development',
@@ -54,6 +57,7 @@ const PRESETS: ArchitecturePreset[] = [
   {
     id: 'predictive-seo',
     badge: 'Algorithmic Growth',
+    shortTitle: 'Predictive SEO Engine',
     title: 'Predictive SEO & High-Converting Landing Engine',
     tagline: 'Sub-second Core Web Vitals, programmatic landing pages, and AI-optimized metadata.',
     category: 'Digital Marketing & SEO',
@@ -65,6 +69,7 @@ const PRESETS: ArchitecturePreset[] = [
   {
     id: 'ecommerce-ai',
     badge: 'Headless Commerce',
+    shortTitle: 'E-Commerce Storefront',
     title: 'High-Converting E-Commerce Platform + AI Recommender',
     tagline: 'Blazing fast custom storefront with dynamic personalization, instant checkout, and cart recovery.',
     category: 'E-Commerce Solutions',
@@ -179,7 +184,7 @@ export default function AiCopilotGenerator() {
                 }`}
               >
                 <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-cyan-400 animate-pulse' : 'bg-slate-600'}`} />
-                <span>{preset.badge}: {preset.title.split(' ')[0]} {preset.title.split(' ')[1]}</span>
+                <span>{preset.badge}: {preset.shortTitle}</span>
               </button>
             );
           })}
@@ -194,7 +199,7 @@ export default function AiCopilotGenerator() {
                 type="text"
                 value={customGoal}
                 onChange={(e) => setCustomGoal(e.target.value)}
-                placeholder="Or describe your business idea (e.g. AI-powered real estate lead matcher)..."
+                placeholder="Or describe your idea (e.g. AI real estate lead matcher)..."
                 className="w-full bg-transparent text-white text-xs sm:text-sm placeholder-slate-500 focus:outline-none py-1.5"
               />
             </div>

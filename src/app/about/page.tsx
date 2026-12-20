@@ -127,24 +127,53 @@ export default async function AboutPage() {
             </Link>
           </div>
 
-          {/* Visual placeholder */}
-          <div className="rounded-2xl overflow-hidden border border-[#E8EDF4] aspect-square max-h-[420px] bg-gradient-to-br from-[#1A2B4A] to-[#243B66] flex items-center justify-center relative">
+          {/* Agency Studio Card */}
+          <div className="rounded-2xl overflow-hidden border border-[#1E2E4D] bg-gradient-to-br from-[#0F1C31] via-[#1A2B4A] to-[#243B66] p-7 sm:p-8 flex flex-col justify-between relative shadow-xl">
             <div
-              className="absolute inset-0 opacity-20"
+              className="absolute inset-0 opacity-20 pointer-events-none"
               style={{
                 backgroundImage:
                   'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)',
-                backgroundSize: '50px 50px',
+                backgroundSize: '44px 44px',
               }}
             />
-            <div className="text-center relative z-10 p-8">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#477BDB] to-[#6477C8] flex items-center justify-center mx-auto mb-4 shadow-2xl shadow-blue-500/30">
-                <span className="text-white text-3xl font-bold">G</span>
+            <div className="relative z-10 flex items-center justify-between gap-4 pb-5 border-b border-white/10">
+              <div>
+                <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-400">
+                  Growmybiz24 Studio
+                </p>
+                <p className="text-white font-bold text-lg mt-0.5" style={{ fontFamily: SYNE_FONT }}>
+                  {settings?.siteName || siteConfig.siteName}
+                </p>
+                <p className="text-slate-300 text-xs mt-0.5">
+                  {settings?.tagline || siteConfig.tagline}
+                </p>
               </div>
-              <p className="text-white/60 text-sm font-semibold">
-                {settings?.siteName || siteConfig.siteName}
-              </p>
-              <p className="text-white/60 text-xs mt-1">{settings?.tagline || siteConfig.tagline}</p>
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#477BDB] to-[#38BDF8] flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/25">
+                <Target size={22} className="text-white" />
+              </div>
+            </div>
+
+            <div className="relative z-10 grid grid-cols-2 gap-3 my-6">
+              {[
+                { label: 'Core Stack', val: 'Next.js 16 · Supabase · AI' },
+                { label: 'Pricing Model', val: 'Fixed Quote · 50-30-20' },
+                { label: 'Client Access', val: 'Live Milestone Portal' },
+                { label: 'Coverage', val: 'India & Global Remote' },
+              ].map((spec) => (
+                <div key={spec.label} className="p-3 rounded-xl bg-white/[0.05] border border-white/10">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">{spec.label}</p>
+                  <p className="text-xs font-semibold text-white mt-1 leading-snug">{spec.val}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between text-xs text-slate-300 pt-4 border-t border-white/10">
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-semibold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                Direct senior execution
+              </span>
+              <span className="text-slate-400">Zero subcontracting</span>
             </div>
           </div>
         </div>

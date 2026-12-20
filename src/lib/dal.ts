@@ -288,7 +288,7 @@ export async function fetchTestimonials(): Promise<Testimonial[]> {
       .select('*')
       .order('order_index', { ascending: true });
 
-    if (!error && Array.isArray(data) && data.length > 0) {
+    if (!error && Array.isArray(data)) {
       return data.map((t) => ({
         id: t.id,
         author: t.name || t.author || 'Client',

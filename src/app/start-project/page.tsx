@@ -7,9 +7,12 @@ import { fetchPageVisibility } from '@/lib/dal';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Start a Project | Growmybiz24 Client Intake & Scoping',
+  title: 'Start a Project | Client Intake & Scoping',
   description:
     'Submit your project requirement slide by slide. Receive an itemized INR quotation, transparent 50-30-20 milestone billing, and a dedicated client portal.',
+  alternates: {
+    canonical: '/start-project',
+  },
 };
 
 function WizardLoadingFallback() {

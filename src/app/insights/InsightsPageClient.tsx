@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Clock, ArrowRight } from 'lucide-react';
-import { blogPosts, blogCategories } from '@/data/insights';
+import { blogPosts } from '@/data/insights';
 import { Breadcrumb } from '@/components/ui';
 import { SYNE_FONT, INTER_FONT } from '@/lib/fonts';
 
@@ -19,18 +20,37 @@ const DEFAULT_CAT = { bg: '#EBF1FB', text: '#2A5DBF', dot: '#477BDB' };
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
   });
+}
+
+function formatReadTime(rt?: string | number, fallback = '5 min read') {
+  if (rt === undefined || rt === null || String(rt).trim() === '') return fallback;
+  const str = String(rt).trim();
+  return /min/i.test(str) ? str : `${str} min read`;
 }
 
 export default function InsightsPageClient({ initialArticles }: { initialArticles?: typeof blogPosts }) {
   const articles = initialArticles || blogPosts;
   const [active, setActive] = useState('All');
 
+  const publishedArticles = useMemo(
+    () => articles.filter((p) => p.published),
+    [articles]
+  );
+
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(publishedArticles.map((p) => (p.category || '').trim()).filter(Boolean)))],
+    [publishedArticles]
+  );
+
   const filtered =
     active === 'All'
-      ? articles.filter((p) => p.published)
-      : articles.filter((p) => p.published && p.category === active);
+      ? publishedArticles
+      : publishedArticles.filter((p) => (p.category || '').trim() === active);
 
   const featured = filtered.find((p) => p.featured) ?? filtered[0];
   const rest = filtered.filter((p) => p.id !== featured?.id);
@@ -66,7 +86,7 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
 
           {/* ── Filter pills ── */}
           <div className="mt-8 flex flex-wrap gap-2">
-            {blogCategories.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActive(cat)}
@@ -104,38 +124,50 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
                     >
                       {/* Cover */}
                       <div
-                        className="lg:col-span-2 relative overflow-hidden"
+                        className="lg:col-span-2 relative overflow-hidden bg-[#0F1C31]"
                         style={{
-                          background: `linear-gradient(135deg, ${cat.bg} 0%, #fff 100%)`,
-                          minHeight: '220px',
+                          background: featured.coverImage
+                            ? '#0F1C31'
+                            : `linear-gradient(135deg, ${cat.bg} 0%, #fff 100%)`,
+                          minHeight: '240px',
                         }}
                       >
-                        {/* Big letter decor */}
-                        <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
-                          <span
-                            style={{
-                              fontFamily: SYNE_FONT,
-                              fontWeight: 800,
-                              fontSize: 'clamp(80px, 12vw, 130px)',
-                              color: cat.dot,
-                              opacity: 0.07,
-                              lineHeight: 1,
-                            }}
-                          >
-                            {featured.category.charAt(0)}
-                          </span>
-                        </div>
+                        {featured.coverImage ? (
+                          <Image
+                            src={featured.coverImage}
+                            alt={featured.title}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 40vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                            unoptimized={featured.coverImage.startsWith('http') || featured.coverImage.endsWith('.svg')}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
+                            <span
+                              style={{
+                                fontFamily: SYNE_FONT,
+                                fontWeight: 800,
+                                fontSize: 'clamp(80px, 12vw, 130px)',
+                                color: cat.dot,
+                                opacity: 0.07,
+                                lineHeight: 1,
+                              }}
+                            >
+                              {featured.category.charAt(0)}
+                            </span>
+                          </div>
+                        )}
                         {/* Featured badge */}
-                        <div className="absolute top-4 left-4 flex gap-2">
+                        <div className="relative z-10 p-4 flex flex-wrap gap-2">
                           <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-sm shadow-sm"
                             style={{ background: cat.bg, color: cat.text, border: `1px solid ${cat.dot}30` }}
                           >
                             {featured.category}
                           </span>
                           <span
-                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold"
-                            style={{ background: '#0F1C31', color: '#fff' }}
+                            className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm"
+                            style={{ background: '#0F1C31', color: '#fff', border: '1px solid rgba(255,255,255,0.18)' }}
                           >
                             Featured
                           </span>
@@ -144,7 +176,7 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
                       {/* Content */}
                       <div className="lg:col-span-3 p-7 lg:p-8 flex flex-col justify-center">
                         <div className="flex items-center gap-3 mb-3 text-xs text-[#A4B3C4]">
-                          <span className="flex items-center gap-1"><Clock size={11} />{featured.readTime} min read</span>
+                          <span className="flex items-center gap-1"><Clock size={11} />{formatReadTime(featured.readTime)}</span>
                           <span>·</span>
                           <span>{formatDate(featured.publishedAt)}</span>
                         </div>
@@ -174,26 +206,41 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
                         <article className="h-full bg-white rounded-2xl border border-[#DDE3EC] overflow-hidden hover:border-[#C8D2DF] hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(15,28,49,0.10)] transition-all duration-200">
                           {/* Cover */}
                           <div
-                            className="aspect-[16/7] relative overflow-hidden"
-                            style={{ background: `linear-gradient(135deg, ${cat.bg} 0%, #fff 100%)` }}
+                            className="aspect-[16/7] relative overflow-hidden bg-[#0F1C31]"
+                            style={{
+                              background: post.coverImage
+                                ? '#0F1C31'
+                                : `linear-gradient(135deg, ${cat.bg} 0%, #fff 100%)`,
+                            }}
                           >
-                            <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
+                            {post.coverImage ? (
+                              <Image
+                                src={post.coverImage}
+                                alt={post.title}
+                                fill
+                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                unoptimized={post.coverImage.startsWith('http') || post.coverImage.endsWith('.svg')}
+                              />
+                            ) : (
+                              <div className="absolute inset-0 flex items-center justify-center select-none pointer-events-none">
+                                <span
+                                  style={{
+                                    fontFamily: SYNE_FONT,
+                                    fontWeight: 800,
+                                    fontSize: '5rem',
+                                    color: cat.dot,
+                                    opacity: 0.08,
+                                    lineHeight: 1,
+                                  }}
+                                >
+                                  {post.category.charAt(0)}
+                                </span>
+                              </div>
+                            )}
+                            <div className="relative z-10 p-3">
                               <span
-                                style={{
-                                  fontFamily: SYNE_FONT,
-                                  fontWeight: 800,
-                                  fontSize: '5rem',
-                                  color: cat.dot,
-                                  opacity: 0.08,
-                                  lineHeight: 1,
-                                }}
-                              >
-                                {post.category.charAt(0)}
-                              </span>
-                            </div>
-                            <div className="absolute top-3 left-3">
-                              <span
-                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-sm shadow-sm"
                                 style={{ background: cat.bg, color: cat.text, border: `1px solid ${cat.dot}25` }}
                               >
                                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: cat.dot }} />
@@ -204,7 +251,7 @@ export default function InsightsPageClient({ initialArticles }: { initialArticle
                           <div className="p-5">
                             <div className="flex items-center gap-2 mb-2.5 text-xs text-[#A4B3C4]">
                               <Clock size={11} />
-                              <span>{post.readTime} min</span>
+                              <span>{formatReadTime(post.readTime, '4 min read')}</span>
                               <span className="opacity-50">·</span>
                               <span>{formatDate(post.publishedAt)}</span>
                             </div>

@@ -66,7 +66,7 @@ export const metadata: Metadata = {
         alt: `${siteConfig.siteName} — ${siteConfig.tagline}`,
       },
       {
-        url: '/growmybizz-app-icon.png',
+        url: '/brand-logo-mark.png',
         width: 512,
         height: 512,
         alt: siteConfig.siteName,

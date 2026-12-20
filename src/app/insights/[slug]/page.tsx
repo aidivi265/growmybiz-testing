@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Clock, ArrowRight } from 'lucide-react';
+import ShareArticleWidget from '@/components/insights/ShareArticleWidget';
 import { blogPosts as defaultBlogPosts } from '@/data';
 import { fetchInsights, fetchInsightBySlug, fetchPageVisibility } from '@/lib/dal';
 import { Breadcrumb } from '@/components/ui';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImageUrl = `/api/og?title=${encodeURIComponent(post.title)}&category=${encodeURIComponent(post.category)}&type=insight&readTime=${encodeURIComponent(post.readTime)}&subtitle=${encodeURIComponent(post.excerpt.slice(0, 120))}`;
 
   return {
-    title: `${post.title} | Growmybiz24 Insights`,
+    title: `${post.title} | Insights`,
     description: post.excerpt,
     alternates: {
       canonical: pageUrl,
@@ -60,8 +61,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'long', year: 'numeric',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
   });
+}
+
+function formatReadTime(rt?: string | number, fallback = '5 min read') {
+  if (rt === undefined || rt === null || String(rt).trim() === '') return fallback;
+  const str = String(rt).trim();
+  return /min/i.test(str) ? str : `${str} min read`;
 }
 
 const CAT_CONFIG: Record<string, { bg: string; text: string; dot: string }> = {
@@ -181,7 +191,7 @@ export default async function BlogPostPage({ params }: Props) {
               </span>
               <div className="flex items-center gap-1.5 text-slate-300 text-xs">
                 <Clock size={11} />
-                {post.readTime} min read
+                {formatReadTime(post.readTime)}
               </div>
               <div className="text-slate-300 text-xs">{formatDate(post.publishedAt)}</div>
             </div>
@@ -282,7 +292,7 @@ export default async function BlogPostPage({ params }: Props) {
                             </div>
                             <div className="flex items-center gap-1.5 text-[#A4B3C4] text-[10px] pl-3">
                               <Clock size={9} />
-                              {r.readTime} min read
+                              {formatReadTime(r.readTime)}
                             </div>
                           </div>
                         </Link>
@@ -311,14 +321,8 @@ export default async function BlogPostPage({ params }: Props) {
                 </Link>
               </div>
 
-              {/* Share nudge */}
-              <div
-                className="p-4 rounded-xl border border-[#DDE3EC] text-center"
-                style={{ background: '#F7F9FC' }}
-              >
-                <p className="text-[#6B7E95] text-xs mb-2">Found this useful?</p>
-                <p className="text-[#0F1C31] text-xs font-semibold">Share it with someone who might benefit.</p>
-              </div>
+              {/* Share widget */}
+              <ShareArticleWidget title={post.title} slug={slug} />
             </aside>
           </div>
         </div>

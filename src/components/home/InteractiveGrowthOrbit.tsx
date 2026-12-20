@@ -287,9 +287,9 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
 
             // Size presets bounded cleanly to avoid center/neighbor overlap
             const sizeClasses = {
-              sm: 'p-2 sm:p-2.5 max-w-[205px]',
-              md: 'p-2.5 sm:p-3 max-w-[205px]',
-              lg: 'p-2.5 sm:p-3 max-w-[205px]',
+              sm: 'p-2 sm:p-2.5 max-w-[240px]',
+              md: 'p-2.5 sm:p-3 max-w-[240px]',
+              lg: 'p-2.5 sm:p-3 max-w-[245px]',
             }[node.size];
 
             const IconComponent = node.icon;
@@ -330,13 +330,13 @@ export function InteractiveGrowthOrbit({ config }: InteractiveGrowthOrbitProps) 
                 {/* Node Text Content */}
                 <div className="flex flex-col text-left pr-1 min-w-0">
                   <span
-                    className="font-bold text-white text-xs sm:text-[12.5px] tracking-tight leading-none group-hover:text-white transition-colors truncate"
+                    className="font-bold text-white text-xs sm:text-[12.5px] tracking-tight leading-tight group-hover:text-white transition-colors"
                     style={{ fontFamily: SYNE_FONT }}
                   >
                     {node.label}
                   </span>
                   <span
-                    className="text-[10px] font-medium leading-tight mt-1 truncate"
+                    className="text-[10px] font-medium leading-tight mt-0.5"
                     style={{ color: node.color }}
                   >
                     {node.sub}

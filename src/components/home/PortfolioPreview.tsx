@@ -113,21 +113,15 @@ export default function PortfolioPreview({ projects }: PortfolioPreviewProps) {
                   >
                     {main.category}
                   </span>
-                  {main.liveUrl && (
+                  {main.liveUrl ? (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/90 text-slate-950 backdrop-blur-sm border border-emerald-400 shadow-sm font-mono">
                       <Globe size={10} /> Live Site
                     </span>
-                  )}
-                  {!main.isConcept && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950/80 text-cyan-300 backdrop-blur-sm border border-cyan-500/40 shadow-sm font-mono">
-                      Client Delivery
-                    </span>
-                  )}
-                  {main.isConcept && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-950/80 text-purple-300 backdrop-blur-sm border border-purple-500/40 shadow-sm font-mono">
+                  ) : main.isConcept ? (
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-950/85 text-purple-200 backdrop-blur-sm border border-purple-400/40 shadow-sm font-mono">
                       Framework Demo
                     </span>
-                  )}
+                  ) : null}
                 </div>
                 <span className="text-white/80 text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
                   {main.year}
@@ -186,29 +180,23 @@ export default function PortfolioPreview({ projects }: PortfolioPreviewProps) {
                       unoptimized={item.thumbnail.startsWith('http')}
                     />
 
-                    {/* Category, Live & Concept tag */}
-                    <div className="absolute top-4 left-4 flex items-center gap-1.5 flex-wrap">
+                    {/* Category & Live / Demo tag */}
+                    <div className="absolute top-4 left-4 right-14 flex items-center gap-1.5 flex-wrap">
                       <span
                         className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold text-slate-950 shadow-md"
                         style={{ background: ac }}
                       >
                         {item.category}
                       </span>
-                      {item.liveUrl && (
+                      {item.liveUrl ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-emerald-500 text-slate-950 backdrop-blur-sm border border-emerald-400 shadow-sm">
                           <Globe size={9} /> Live
                         </span>
-                      )}
-                      {!item.isConcept && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-cyan-950/80 text-cyan-300 backdrop-blur-sm border border-cyan-500/40 shadow-sm">
-                          Client
-                        </span>
-                      )}
-                      {item.isConcept && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950/80 text-purple-300 backdrop-blur-sm border border-purple-500/40 shadow-sm">
+                      ) : item.isConcept ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950/85 text-purple-200 backdrop-blur-sm border border-purple-400/40 shadow-sm">
                           Demo
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
                     {/* Arrow */}

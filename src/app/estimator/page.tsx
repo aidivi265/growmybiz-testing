@@ -6,9 +6,12 @@ import ProjectEstimatorClient from '@/components/estimator/ProjectEstimatorClien
 export const revalidate = 60; // 60s ISR revalidation window
 
 export const metadata: Metadata = {
-  title: 'Interactive Project Cost & Scope Estimator | Growmybiz24',
+  title: 'Interactive Project Cost & Scope Estimator',
   description:
     'Calculate your project investment range and delivery timeline instantly in INR (₹). Customize platforms, design fidelity, and feature modules for web, mobile apps, AI, and digital marketing.',
+  alternates: {
+    canonical: '/estimator',
+  },
   openGraph: {
     title: 'Interactive Project Cost & Scope Estimator | Growmybiz24',
     description:
