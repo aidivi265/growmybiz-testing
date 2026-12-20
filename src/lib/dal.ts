@@ -201,7 +201,7 @@ export async function fetchPortfolioBySlug(slug: string): Promise<PortfolioItem 
       };
     }
     if (!error && !data) {
-      return staticPortfolio.find((p) => p.slug === slug) || null;
+      return null;
     }
   } catch {
     // Fall through to static
