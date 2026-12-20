@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   Menu,
   X,
@@ -38,6 +38,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const pathname = usePathname();
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   const [pageVisibility, setPageVisibility] = useState<Record<string, boolean>>(
     initialVisibility
@@ -131,7 +132,7 @@ export default function Navbar({ initialVisibility }: NavbarProps = {}) {
   }, [mobileOpen]);
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+    href === '/' ? mounted && pathname === '/' : pathname.startsWith(href);
 
   return (
     <>
@@ -469,9 +470,12 @@ function NavItemComponent({
             : 'text-[#334155] hover:text-[#0F1C31] hover:bg-[#F8FAFC]'
         }`}
       >
-        {isActive && (
-          <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.8)]" />
-        )}
+        <span
+          aria-hidden="true"
+          className={`absolute bottom-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.8)] transition-opacity ${
+            isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        />
         {item.label}
       </Link>
     );
