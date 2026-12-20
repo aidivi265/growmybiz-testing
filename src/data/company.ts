@@ -13,17 +13,6 @@ export const teamMembers: TeamMember[] = [
     showLinkedin: true,
     showInstagram: true,
   },
-  {
-    id: 'tm-2',
-    name: 'Swati Yadav',
-    role: 'Co-Founder & COO',
-    bio: 'Specialist in modern design systems, conversion-driven landing pages, and intuitive user experiences for B2B SaaS and D2C brands.',
-    avatar: '/swati-yadav-avatar.svg',
-    linkedin: 'https://linkedin.com/in/growmybiz24',
-    instagram: 'https://instagram.com/growmybiz24',
-    showLinkedin: true,
-    showInstagram: true,
-  },
 ];
 
 // ─── Value Propositions ───────────────────────────────────────────────────────

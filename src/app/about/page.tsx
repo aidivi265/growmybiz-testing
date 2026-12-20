@@ -10,14 +10,14 @@ import { Icon } from '@/components/Icon';
 import { SYNE_FONT } from '@/lib/fonts';
 
 export const metadata: Metadata = {
-  title: 'About Us | Founders, Engineering Culture & Mission',
-  description: 'Who we are, what we believe, and how we work. Growmybiz24 — your digital growth partner.',
+  title: 'About Us | Leadership, Engineering Culture & Mission',
+  description: 'Led by Founder, CEO & CTO Divyansh Gupta — Growmybiz24 builds full-stack web platforms, UI/UX systems, SEO growth engines, and AI automation.',
   alternates: {
     canonical: '/about',
   },
   openGraph: {
-    title: 'About Us | Founders, Engineering Culture & Mission | Growmybiz24',
-    description: 'Who we are, what we believe, and how we work. Growmybiz24 — your digital growth partner.',
+    title: 'About Us | Leadership, Engineering Culture & Mission | Growmybiz24',
+    description: 'Led by Founder, CEO & CTO Divyansh Gupta — Growmybiz24 builds full-stack web platforms, UI/UX systems, SEO growth engines, and AI automation.',
     url: '/about',
     type: 'website',
     images: [
@@ -57,8 +57,32 @@ export default async function AboutPage() {
     .split('\n\n')
     .filter(Boolean);
 
+  const aboutJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    url: 'https://growmybiz24.com/about',
+    name: 'About Growmybiz24',
+    mainEntity: {
+      '@type': 'Organization',
+      name: settings?.siteName || siteConfig.siteName,
+      url: 'https://growmybiz24.com',
+      email: settings?.email || siteConfig.email,
+      telephone: settings?.phone || siteConfig.phone,
+      founder: members.map((m) => ({
+        '@type': 'Person',
+        name: m.name,
+        jobTitle: m.role,
+        description: m.bio,
+      })),
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
+      />
       {/* ── Page Header ── */}
       <div
         className="pt-24 pb-14 relative overflow-hidden"

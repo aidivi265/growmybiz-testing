@@ -28,14 +28,14 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Growmybiz24 — Digital Solutions for a Bigger Tomorrow | Web, Design & AI Growth Agency',
   description:
-    'Full-service digital growth agency in India. We engineer custom web platforms, scalable SaaS products, high-converting brand identities, and custom AI automation for global businesses.',
+    'Full-service digital growth agency in New Delhi, India founded by Divyansh Gupta. Web apps, SaaS, UI/UX branding, SEO & AI automation. Contact growmybiz24@gmail.com.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
     title: 'Growmybiz24 — Digital Solutions for a Bigger Tomorrow',
     description:
-      'Full-service digital growth agency in India. We engineer custom web platforms, scalable SaaS products, high-converting brand identities, and custom AI automation.',
+      'Full-service digital growth agency in New Delhi, India founded by Divyansh Gupta. Web apps, SaaS, UI/UX branding, SEO & AI automation. Contact growmybiz24@gmail.com.',
     url: '/',
     type: 'website',
     images: [

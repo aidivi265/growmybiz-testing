@@ -47,7 +47,7 @@ export default function TeamPanel() {
       name: 'New Leader Profile',
       role: 'Growth Strategist & Director',
       bio: 'Deep expertise in scaling digital products, conversion architecture, and client success.',
-      avatar: '/swati-yadav-avatar.svg',
+      avatar: '/brand-logo-mark.png',
       linkedin: 'https://linkedin.com/company/growmybiz24',
     };
     setMembers([...members, newMember]);
@@ -325,7 +325,7 @@ export default function TeamPanel() {
                 <div className="w-16 h-16 rounded-2xl overflow-hidden border border-white/10 bg-white/5">
                   {/* eslint-disable-next-line @next/next/no-img-element -- dynamic team avatar preview URL */}
                   <img
-                    src={currentMember.avatar || '/swati-yadav-avatar.svg'}
+                    src={currentMember.avatar || '/brand-logo-mark.png'}
                     alt={currentMember.name}
                     className="w-full h-full object-cover"
                   />

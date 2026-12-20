@@ -121,6 +121,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         description: siteSettings.description || siteConfig.description,
         telephone: siteSettings.phone || siteConfig.phone,
         email: siteSettings.email || siteConfig.email,
+        founder: {
+          '@type': 'Person',
+          name: 'Divyansh Gupta',
+          jobTitle: 'Founder, CEO & CTO',
+        },
         address: {
           '@type': 'PostalAddress',
           addressLocality: 'New Delhi',
