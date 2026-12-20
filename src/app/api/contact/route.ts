@@ -226,7 +226,7 @@ export async function POST(request: Request) {
     const cleanHeaderString = (str?: string) => (str || '').replace(/[^\x20-\x7E]/g, '').trim();
     const resendApiKey = cleanHeaderString(process.env.RESEND_API_KEY);
     const notificationEmail = cleanHeaderString(process.env.NOTIFICATION_EMAIL) || 'growmybiz24@gmail.com';
-    const fromEmail = (process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <hello@growmybiz24.com>').replace(/[\uFEFF]/g, '').trim();
+    const fromEmail = (process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <noreply@growmybiz24.com>').replace(/[\uFEFF]/g, '').trim();
 
     let emailDelivered = false;
     let emailDeliveryId: string | null = null;

@@ -34,7 +34,7 @@ export async function sendLeadNotificationEmail(
   const notificationEmail =
     cleanHeaderValue(process.env.NOTIFICATION_EMAIL) || 'growmybiz24@gmail.com';
   const fromEmail = (
-    process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <hello@growmybiz24.com>'
+    process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <noreply@growmybiz24.com>'
   )
     .replace(/[\uFEFF\r\n]/g, '')
     .trim();

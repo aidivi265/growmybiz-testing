@@ -589,7 +589,7 @@ export async function requestProjectOtp(
   // Dispatch 6-digit OTP email via Resend
   const cleanHeaderString = (str?: string) => (str || '').replace(/[^\x20-\x7E]/g, '').trim();
   const resendApiKey = cleanHeaderString(process.env.RESEND_API_KEY);
-  const fromEmail = (process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <hello@growmybiz24.com>')
+  const fromEmail = (process.env.RESEND_FROM_EMAIL || 'Growmybiz24 <noreply@growmybiz24.com>')
     .replace(/[\uFEFF]/g, '')
     .trim();
 

@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
     site_name TEXT NOT NULL DEFAULT 'Growmybizz',
     tagline TEXT DEFAULT 'Digital Growth Partner',
     description TEXT DEFAULT 'Full-service digital agency — web, design, marketing, content and AI services for businesses that want to grow.',
-    email TEXT DEFAULT 'hello@growmybizz.com',
+    email TEXT DEFAULT 'growmybiz24@gmail.com',
     phone TEXT DEFAULT '+91 80 4956 7800',
     address TEXT DEFAULT 'Bengaluru & Mumbai, India (Global Delivery)',
     whatsapp_number TEXT DEFAULT '+91 98765 43210',
@@ -72,7 +72,7 @@ WITH CHECK (true);
 
 -- Seed initial site_settings if missing
 INSERT INTO public.site_settings (id, site_name, tagline, email, phone)
-VALUES ('global', 'Growmybizz', 'Digital Growth Partner', 'hello@growmybizz.com', '+91 80 4956 7800')
+VALUES ('global', 'Growmybizz', 'Digital Growth Partner', 'growmybiz24@gmail.com', '+91 80 4956 7800')
 ON CONFLICT (id) DO NOTHING;
 
 
